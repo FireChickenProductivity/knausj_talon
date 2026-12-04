@@ -863,11 +863,11 @@ async def gui_help_keys(ui, ui_wrapper):
         ui_wrapper.title("How to Press Keys")
         ui.strong("Command Mode")
         ui.add_space(5)
-        ui.label("You press ordinary keys just by saying the spoken forms for the keys. You can do a keystroke by saying the name of a modifier key or multiple modifier keys followed by a key that is not a modifier. Keys in the lists denoted with a * and the modifier keys can only be used as part of a keystroke including a modifier or by saying \"press\" and then the name of the key.")
+        ui.label("You press keys by saying their spoken forms. You do a keystroke by saying the names of modifier keys and then a non-modifier key. Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\".")
 
         ui.strong("Dictation Mode")
         ui.add_space(5)
-        ui.label("In dictation mode, you press keys by saying press and then either a key to press or a keystroke.")
+        ui.label("In dictation mode, you say \"press\" and then dictate keystrokes the way you do in command mode.")
         ui.separator()
         minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/3
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
