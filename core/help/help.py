@@ -892,6 +892,7 @@ async def gui_help_keys(ui, ui_wrapper):
                         ui.vertical()
                     ):
                         ui_wrapper.title("How to Press Keys")
+                        ui_wrapper.spacing()
                         ui.strong("Command Mode")
                         ui_wrapper.spacing()
                         ui.label("You press keys by saying their spoken forms")
@@ -906,6 +907,7 @@ async def gui_help_keys(ui, ui_wrapper):
                         if press_example:
                             ui.label(press_example)
 
+                        ui_wrapper.spacing()
                         ui_wrapper.spacing()
                         ui.strong("Dictation Mode")
                         ui_wrapper.spacing()
