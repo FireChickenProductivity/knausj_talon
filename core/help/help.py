@@ -852,7 +852,7 @@ async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minim
     
     
 
-@open_gui(y=0, width=0.6, refresh_period="500ms")
+@open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     alphabet = list(actions.user.talon_get_active_registry_list("user.letter").items())
     try:
