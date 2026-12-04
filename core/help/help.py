@@ -902,7 +902,7 @@ async def gui_help_keys(ui, ui_wrapper):
                         if keystroke_example:
                             ui.label(keystroke_example)
                         ui_wrapper.spacing()
-                        ui.label("Modifiers and key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
+                        ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
                         if press_example:
                             ui.label(press_example)
 
@@ -916,7 +916,7 @@ async def gui_help_keys(ui, ui_wrapper):
                         if ui_wrapper.command_button("help close"):
                             gui_help_keys.hide()
                 async with ui.vertical() as vertical_ui:
-                    await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys", minimum_table_width)
+                    await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width)
                     ui.add_space(5)
                     await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
                     ui.add_space(5)
