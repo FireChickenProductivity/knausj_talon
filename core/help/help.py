@@ -870,15 +870,9 @@ async def gui_help_keys(ui, ui_wrapper):
     alphabet = list(actions.user.talon_get_active_registry_list("user.letter").items())
     letter_example = get_example_from_list(alphabet)
     modifiers = list(actions.user.talon_get_active_registry_list("user.modifier_key").items())
-    keystroke_example = None
-    press_example = None
-    try:
-        first_modifier_spoken_form, first_modifier = modifiers[0]
-        if letter_example:
-            keystroke_example = f"(e.g. you can say \"{first_modifier_spoken_form} {letter_example[0]}\" to press {first_modifier} + {letter_example[1]})"
-        press_example = f"(e.g. you can say \"press {first_modifier_spoken_form}\" to press {first_modifier})"
-    except IndexError:
-        pass
+    modifier_example = get_example_from_list(modifiers, "ctrl")
+    special_keys = list(actions.user.talon_get_active_registry_list("user.special_key").items())
+    special_example = get_example_from_list(special_keys, "escape")
 
     total_available_height = ui.available_height()
     async with (
@@ -910,19 +904,28 @@ async def gui_help_keys(ui, ui_wrapper):
                             if letter_example:
                                 letter_label = format_key_example_text(ui_wrapper, *letter_example)
                                 ui.label(letter_label)
+                            if special_example:
+                                special_label = format_key_example_text(ui_wrapper, *special_example)
+                                ui.label(special_label)
 
                         ui_wrapper.spacing()
                         ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
+                        ui_wrapper.spacing()
                         ui.label("Examples:")
                         async with ui.indent("keystroke_examples"):
-                            if keystroke_example:
-                                ui.label(keystroke_example)
+                            if letter_example and modifier_example:
+                                keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
+                                ui.label(keystroke_label)
+                            if special_example and modifier_example:
+                                special_keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {special_example[0]}", f"{modifier_example[1]}-{special_example[1]}")
+                                ui.label(special_keystroke_label)
                         ui_wrapper.spacing()
                         ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
                         ui.label("Examples:")
                         async with ui.indent("keystroke_examples"):
-                            if press_example:
-                                ui.label(press_example)
+                            if modifier_example:
+                                press_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]}", modifier_example[1])
+                                ui.label(press_label)
 
                         ui_wrapper.spacing()
                         ui_wrapper.spacing()
@@ -944,7 +947,7 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui.add_space(5)
                     await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
                     ui.add_space(5)
-                    await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width)
+                    await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, key_list=special_keys)
                 async with ui.vertical() as vertical_ui:
                     await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
                     ui.add_space(5)
