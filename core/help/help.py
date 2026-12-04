@@ -877,110 +877,105 @@ async def gui_help_keys(ui, ui_wrapper):
     arrow_example = get_example_from_list(arrow_keys)
 
     total_available_height = ui.available_height()
-    async with (
-            egui.ScrollArea.vertical()
-            .max_height(total_available_height)
-            .show() as scroll_ui
-        ):
-        async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-            minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
-            async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
-                async with ui.vertical():
-                    interaction_region_space = egui.Vec2(
-                        minimum_table_width, total_available_height
+    async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
+        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
+        async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
+            async with ui.vertical():
+                interaction_region_space = egui.Vec2(
+                    minimum_table_width, total_available_height
+                )
+
+                async with (
+                    ui.allocate_ui(interaction_region_space),
+                    ui.vertical()
+                ):
+                    ui_wrapper.title("How to Press Keys")
+                    ui_wrapper.spacing()
+                    ui_wrapper.spacing()
+                    ui.strong("Command Mode")
+                    ui_wrapper.spacing()
+                    ui.label("You press keys by saying their spoken forms")
+                    ui_wrapper.spacing()
+                    ui.label("Examples:")
+                    async with ui.indent("simple_examples"):
+                        if letter_example:
+                            letter_label = format_key_example_text(ui_wrapper, *letter_example)
+                            ui.label(letter_label)
+                        if special_example:
+                            special_label = format_key_example_text(ui_wrapper, *special_example)
+                            ui.label(special_label)
+
+                    ui_wrapper.spacing()
+                    ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
+                    ui_wrapper.spacing()
+                    ui.label("Examples:")
+                    async with ui.indent("keystroke_examples"):
+                        if letter_example and modifier_example:
+                            keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
+                            ui.label(keystroke_label)
+                        if special_example and modifier_example:
+                            special_keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {special_example[0]}", f"{modifier_example[1]}-{special_example[1]}")
+                            ui.label(special_keystroke_label)
+                    ui_wrapper.spacing()
+                    ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
+                    ui_wrapper.spacing()
+                    ui.label("Examples:")
+                    async with ui.indent("keystroke_examples"):
+                        if modifier_example:
+                            press_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]}", modifier_example[1])
+                            ui.label(press_label)
+                        if modifier_example and arrow_example:
+                            arrow_keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {arrow_example[0]}", f"{modifier_example[1]}-{arrow_example[1]}")
+                            ui.label(arrow_keystroke_label)
+
+                    ui_wrapper.spacing()
+                    ui_wrapper.spacing()
+                    ui.strong("Dictation Mode")
+                    ui_wrapper.spacing()
+                    ui.label("You press keys in dictation mode by saying press and then the key stroke")
+                    ui_wrapper.spacing()
+                    ui.label("Examples:")
+                    async with ui.indent("dictation_examples"):
+                        if letter_example:
+                            letter_press_example = format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
+                            ui.label(letter_press_example)
+                        if letter_example and modifier_example:
+                            keystroke_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
+                            ui.label(keystroke_label)
+                    ui_wrapper.spacing()
+                    ui.separator()
+                    ui_wrapper.spacing()
+                    ui.strong("See the Wiki for More Information")
+                    ui_wrapper.spacing()
+                    if ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
+                        actions.user.open_url("https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys")
+                    ui_wrapper.spacing()
+                    ui.separator()
+                    ui_wrapper.spacing()
+                    ui.strong("Press Command")
+                    press_command_explanation = ui_wrapper.concatenate_formatted_text(
+                        ("You can say the word ", create_italic_text("press"), " by itself to open this window.\nYou can then say any key or keystroke to press the corresponding keys and close this window.")
                     )
-
-                    async with (
-                        ui.allocate_ui(interaction_region_space),
-                        ui.vertical()
-                    ):
-                        ui_wrapper.title("How to Press Keys")
-                        ui_wrapper.spacing()
-                        ui_wrapper.spacing()
-                        ui.strong("Command Mode")
-                        ui_wrapper.spacing()
-                        ui.label("You press keys by saying their spoken forms")
-                        ui_wrapper.spacing()
-                        ui.label("Examples:")
-                        async with ui.indent("simple_examples"):
-                            if letter_example:
-                                letter_label = format_key_example_text(ui_wrapper, *letter_example)
-                                ui.label(letter_label)
-                            if special_example:
-                                special_label = format_key_example_text(ui_wrapper, *special_example)
-                                ui.label(special_label)
-
-                        ui_wrapper.spacing()
-                        ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
-                        ui_wrapper.spacing()
-                        ui.label("Examples:")
-                        async with ui.indent("keystroke_examples"):
-                            if letter_example and modifier_example:
-                                keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
-                                ui.label(keystroke_label)
-                            if special_example and modifier_example:
-                                special_keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {special_example[0]}", f"{modifier_example[1]}-{special_example[1]}")
-                                ui.label(special_keystroke_label)
-                        ui_wrapper.spacing()
-                        ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
-                        ui_wrapper.spacing()
-                        ui.label("Examples:")
-                        async with ui.indent("keystroke_examples"):
-                            if modifier_example:
-                                press_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]}", modifier_example[1])
-                                ui.label(press_label)
-                            if modifier_example and arrow_example:
-                                arrow_keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {arrow_example[0]}", f"{modifier_example[1]}-{arrow_example[1]}")
-                                ui.label(arrow_keystroke_label)
-
-                        ui_wrapper.spacing()
-                        ui_wrapper.spacing()
-                        ui.strong("Dictation Mode")
-                        ui_wrapper.spacing()
-                        ui.label("You press keys in dictation mode by saying press and then the key stroke")
-                        ui_wrapper.spacing()
-                        ui.label("Examples:")
-                        async with ui.indent("dictation_examples"):
-                            if letter_example:
-                                letter_press_example = format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
-                                ui.label(letter_press_example)
-                            if letter_example and modifier_example:
-                                keystroke_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
-                                ui.label(keystroke_label)
-                        ui_wrapper.spacing()
-                        ui.separator()
-                        ui_wrapper.spacing()
-                        ui.strong("See the Wiki for More Information")
-                        ui_wrapper.spacing()
-                        if ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
-                            actions.user.open_url("https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys")
-                        ui_wrapper.spacing()
-                        ui.separator()
-                        ui_wrapper.spacing()
-                        ui.strong("Press Command")
-                        press_command_explanation = ui_wrapper.concatenate_formatted_text(
-                            ("You can say the word ", create_italic_text("press"), " by itself to open this window.\nYou can then say any key or keystroke to press the corresponding keys and close this window.")
-                        )
-                        ui.label(press_command_explanation)
-                        ui_wrapper.spacing()
-                        ui.separator()
-                        ui_wrapper.spacing()
-                        if ui_wrapper.command_button("help close"):
-                            gui_help_keys.hide()
-                async with ui.vertical() as vertical_ui:
-                    await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width)
-                    ui.add_space(5)
-                    await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
-                    ui.add_space(5)
-                    await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
-                    ui.add_space(5)
-                    await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, key_list=special_keys)
-                async with ui.vertical() as vertical_ui:
-                    await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
-                    ui.add_space(5)
-                    await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
-                async with ui.vertical() as vertical_ui:
-                    await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
+                    ui.label(press_command_explanation)
+                    ui_wrapper.spacing()
+                    ui.separator()
+                    ui_wrapper.spacing()
+                    if ui_wrapper.command_button("help close"):
+                        gui_help_keys.hide()
+            async with ui.vertical() as vertical_ui:
+                await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width)
+                ui.add_space(5)
+                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
+                ui.add_space(5)
+                await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
+                ui.add_space(5)
+                await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, key_list=special_keys)
+            async with ui.vertical() as vertical_ui:
+                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
+                ui.add_space(5)
+                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
+            async with ui.vertical() as vertical_ui:
+                await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
 
 @mod.action_class
 class Actions:
