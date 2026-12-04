@@ -816,7 +816,6 @@ async def render_key_list(ui, ui_wrapper, name, scroller_name, title, minimum_wi
     ui_wrapper.header(title)
     if subtitle:
         ui.strong(subtitle)
-    ui_wrapper.spacing()
 
 
     # setup paging handling
@@ -846,11 +845,10 @@ async def render_key_list(ui, ui_wrapper, name, scroller_name, title, minimum_wi
             minimum_width=minimum_width,
         )
 
-    ui_wrapper.spacing()
-
     # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
-    async with ui.horizontal_wrapped():
-        if len(table) > page_size:
+    if len(table) > page_size:
+        ui_wrapper.spacing()
+        async with ui.horizontal_wrapped():
             if ui_wrapper.button(f"{scroller_name} next"):
                 page_scroller.page_down()
 
