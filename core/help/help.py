@@ -950,6 +950,13 @@ async def gui_help_keys(ui, ui_wrapper):
                         ui_wrapper.spacing()
                         ui.separator()
                         ui_wrapper.spacing()
+                        ui.strong("See the Wiki for More Information")
+                        ui_wrapper.spacing()
+                        if ui_wrapper.command_button("open Talon Wiki Pressing Keys"):
+                            actions.user.open_url("https://talon.wiki/Basic%20Usage/basic_usage#pressing-keys")
+                        ui_wrapper.spacing()
+                        ui.separator()
+                        ui_wrapper.spacing()
                         if ui_wrapper.command_button("help close"):
                             gui_help_keys.hide()
                 async with ui.vertical() as vertical_ui:
