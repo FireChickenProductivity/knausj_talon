@@ -957,6 +957,14 @@ async def gui_help_keys(ui, ui_wrapper):
                         ui_wrapper.spacing()
                         ui.separator()
                         ui_wrapper.spacing()
+                        ui.strong("Press Command")
+                        press_command_explanation = ui_wrapper.concatenate_formatted_text(
+                            ("You can say the word ", create_italic_text("press"), " by itself to open this window.\nYou can then say any key or keystroke to press the corresponding keys and close this window.")
+                        )
+                        ui.label(press_command_explanation)
+                        ui_wrapper.spacing()
+                        ui.separator()
+                        ui_wrapper.spacing()
                         if ui_wrapper.command_button("help close"):
                             gui_help_keys.hide()
                 async with ui.vertical() as vertical_ui:
