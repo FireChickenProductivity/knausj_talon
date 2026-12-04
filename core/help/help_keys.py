@@ -78,9 +78,6 @@ async def gui(ui, ui_wrapper):
 		ui.add_space(5)
 		ui.label("In dictation mode, you press keys by saying press and then either a key to press or a keystroke.")
 		ui.separator()
-		# ui.add_space(10)
-		# self.draw_menu_button(ui)
-		# self.draw_close_menu_button(ui)
 		async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
 			async with ui.vertical() as vertical_ui:
 				await draw_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys")
