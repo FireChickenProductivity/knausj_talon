@@ -869,7 +869,7 @@ async def gui_help_keys(ui, ui_wrapper):
         ui.add_space(5)
         ui.label("In dictation mode, you press keys by saying press and then either a key to press or a keystroke.")
         ui.separator()
-        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/5
+        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/3
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys", minimum_table_width)
@@ -877,12 +877,12 @@ async def gui_help_keys(ui, ui_wrapper):
                 await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
                 ui.add_space(5)
                 await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
-            ui.separator()
-            async with ui.vertical() as vertical_ui:
+                ui.add_space(5)
                 await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width)
-                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
             ui.separator()
             async with ui.vertical() as vertical_ui:
+                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
+                ui.add_space(5)
                 await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width)
             ui.separator()
             async with ui.vertical() as vertical_ui:
