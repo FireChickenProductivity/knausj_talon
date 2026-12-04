@@ -860,6 +860,14 @@ async def gui_help_keys(ui, ui_wrapper):
         letter_example = f"(e.g. you can say \"{first_letter_spoken_form}\" to press {first_letter})"
     except IndexError:
         letter_example = None
+    modifiers = list(actions.user.talon_get_active_registry_list("user.modifier_key").items())
+    keystroke_example = None
+    try:
+        if letter_example:
+            first_modifier_spoken_form, first_modifier = modifiers[0]
+            keystroke_example = f"(e.g. you can say \"{first_modifier_spoken_form} {first_letter_spoken_form}\" to press {first_modifier} + {first_letter})"
+    except IndexError:
+        pass
 
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
         total_available_height = ui.available_height()
@@ -877,11 +885,13 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui_wrapper.title("How to Press Keys")
                     ui.strong("Command Mode")
                     ui.add_space(5)
-                    ui.label("You press keys by saying their spoken forms.")
+                    ui.label("You press keys by saying their spoken forms")
                     if letter_example:
                         ui.label(letter_example)
                     ui_wrapper.spacing()
-                    ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key.")
+                    ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
+                    if keystroke_example:
+                        ui.label(keystroke_example)
                     ui_wrapper.spacing()
                     ui.label("Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\".")
 
