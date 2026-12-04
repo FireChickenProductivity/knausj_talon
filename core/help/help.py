@@ -873,56 +873,61 @@ async def gui_help_keys(ui, ui_wrapper):
     except IndexError:
         pass
 
-    async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        total_available_height = ui.available_height()
-        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
-        async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
-            async with ui.vertical():
-                interaction_region_space = egui.Vec2(
-                    minimum_table_width, total_available_height
-                )
+    total_available_height = ui.available_height()
+    async with (
+            egui.ScrollArea.vertical()
+            .max_height(total_available_height)
+            .show() as scroll_ui
+        ):
+        async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
+            minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
+            async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
+                async with ui.vertical():
+                    interaction_region_space = egui.Vec2(
+                        minimum_table_width, total_available_height
+                    )
 
-                async with (
-                    ui.allocate_ui(interaction_region_space),
-                    ui.vertical()
-                ):
-                    ui_wrapper.title("How to Press Keys")
-                    ui.strong("Command Mode")
-                    ui.add_space(5)
-                    ui.label("You press keys by saying their spoken forms")
-                    if letter_example:
-                        ui.label(letter_example)
-                    ui_wrapper.spacing()
-                    ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
-                    if keystroke_example:
-                        ui.label(keystroke_example)
-                    ui_wrapper.spacing()
-                    ui.label("Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\"")
-                    if press_example:
-                        ui.label(press_example)
+                    async with (
+                        ui.allocate_ui(interaction_region_space),
+                        ui.vertical()
+                    ):
+                        ui_wrapper.title("How to Press Keys")
+                        ui.strong("Command Mode")
+                        ui.add_space(5)
+                        ui.label("You press keys by saying their spoken forms")
+                        if letter_example:
+                            ui.label(letter_example)
+                        ui_wrapper.spacing()
+                        ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
+                        if keystroke_example:
+                            ui.label(keystroke_example)
+                        ui_wrapper.spacing()
+                        ui.label("Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\"")
+                        if press_example:
+                            ui.label(press_example)
 
-                    ui.strong("Dictation Mode")
+                        ui.strong("Dictation Mode")
+                        ui.add_space(5)
+                        ui.label("You press keys in dictation mode by saying press and then the key stroke")
+                        if letter_press_example:
+                            ui.label(letter_press_example)
+                        ui.separator()
+                        if ui_wrapper.command_button("help close"):
+                            gui_help_keys.hide()
+                async with ui.vertical() as vertical_ui:
+                    await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys", minimum_table_width)
                     ui.add_space(5)
-                    ui.label("You press keys in dictation mode by saying press and then the key stroke")
-                    if letter_press_example:
-                        ui.label(letter_press_example)
-                    ui.separator()
-                    if ui_wrapper.command_button("help close"):
-                        gui_help_keys.hide()
-            async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys", minimum_table_width)
-                ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
-                ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
-                ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width)
-            async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
-                ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
-            async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
+                    await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
+                    ui.add_space(5)
+                    await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
+                    ui.add_space(5)
+                    await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width)
+                async with ui.vertical() as vertical_ui:
+                    await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
+                    ui.add_space(5)
+                    await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
+                async with ui.vertical() as vertical_ui:
+                    await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
 
 @mod.action_class
 class Actions:
