@@ -921,6 +921,7 @@ async def gui_help_keys(ui, ui_wrapper):
                                 ui.label(special_keystroke_label)
                         ui_wrapper.spacing()
                         ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
+                        ui_wrapper.spacing()
                         ui.label("Examples:")
                         async with ui.indent("keystroke_examples"):
                             if modifier_example:
@@ -932,9 +933,12 @@ async def gui_help_keys(ui, ui_wrapper):
                         ui.strong("Dictation Mode")
                         ui_wrapper.spacing()
                         ui.label("You press keys in dictation mode by saying press and then the key stroke")
-                        if letter_example:
-                            letter_press_example = format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
-                            ui.label(letter_press_example)
+                        ui_wrapper.spacing()
+                        ui.label("Examples:")
+                        async with ui.indent("dictation_examples"):
+                            if letter_example:
+                                letter_press_example = format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
+                                ui.label(letter_press_example)
                         ui_wrapper.spacing()
                         ui.separator()
                         ui_wrapper.spacing()
