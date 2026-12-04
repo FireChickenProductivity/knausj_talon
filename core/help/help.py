@@ -873,6 +873,8 @@ async def gui_help_keys(ui, ui_wrapper):
     modifier_example = get_example_from_list(modifiers, "ctrl")
     special_keys = list(actions.user.talon_get_active_registry_list("user.special_key").items())
     special_example = get_example_from_list(special_keys, "escape")
+    arrow_keys = list(actions.user.talon_get_active_registry_list("user.arrow_key").items())
+    arrow_example = get_example_from_list(arrow_keys)
 
     total_available_height = ui.available_height()
     async with (
@@ -927,6 +929,9 @@ async def gui_help_keys(ui, ui_wrapper):
                             if modifier_example:
                                 press_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]}", modifier_example[1])
                                 ui.label(press_label)
+                            if modifier_example and arrow_example:
+                                arrow_keystroke_label = format_key_example_text(ui_wrapper, f"{modifier_example[0]} {arrow_example[0]}", f"{modifier_example[1]}-{arrow_example[1]}")
+                                ui.label(arrow_keystroke_label)
 
                         ui_wrapper.spacing()
                         ui_wrapper.spacing()
@@ -939,6 +944,9 @@ async def gui_help_keys(ui, ui_wrapper):
                             if letter_example:
                                 letter_press_example = format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
                                 ui.label(letter_press_example)
+                            if letter_example and modifier_example:
+                                keystroke_label = format_key_example_text(ui_wrapper, f"press {modifier_example[0]} {letter_example[0]}", f"{modifier_example[1]}-{letter_example[1]}")
+                                ui.label(keystroke_label)
                         ui_wrapper.spacing()
                         ui.separator()
                         ui_wrapper.spacing()
