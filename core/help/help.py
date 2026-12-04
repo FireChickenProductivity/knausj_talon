@@ -857,20 +857,32 @@ async def render_key_list(ui, ui_wrapper, name, scroller_name, title, minimum_wi
     
     
 
-@open_gui(y=0, width=0.4, height=0.9, refresh_period="500ms")
+@open_gui(y=0, width=0.6, height=0.9, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        ui_wrapper.title("How to Press Keys")
-        ui.strong("Command Mode")
-        ui.add_space(5)
-        ui.label("You press keys by saying their spoken forms. You do a keystroke by saying the names of modifier keys and then a non-modifier key. Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\".")
-
-        ui.strong("Dictation Mode")
-        ui.add_space(5)
-        ui.label("In dictation mode, you say \"press\" and then dictate keystrokes the way you do in command mode.")
-        ui.separator()
-        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/3
+        total_available_height = ui.available_height()
+        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
+            async with ui.vertical():
+                interaction_region_space = egui.Vec2(
+                    minimum_table_width, total_available_height
+                )
+
+                async with (
+                    ui.allocate_ui(interaction_region_space),
+                    ui.vertical()
+                ):
+                    ui_wrapper.title("How to Press Keys")
+                    ui.strong("Command Mode")
+                    ui.add_space(5)
+                    ui.label("You press keys by saying their spoken forms.\n\nYou do a keystroke by saying the names of modifier keys and then a non-modifier key.\n\nModifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\".")
+
+                    ui.strong("Dictation Mode")
+                    ui.add_space(5)
+                    ui.label("In dictation mode, you say \"press\" and then dictate keystrokes the way you do in command mode.")
+                    ui.separator()
+                    if ui_wrapper.command_button("help close"):
+                        gui_help_keys.hide()
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys", minimum_table_width)
                 ui.add_space(5)
@@ -887,8 +899,6 @@ async def gui_help_keys(ui, ui_wrapper):
             ui.separator()
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
-        if ui_wrapper.command_button("help close"):
-            gui_help_keys.hide()
 
 @mod.action_class
 class Actions:
