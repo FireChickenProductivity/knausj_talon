@@ -858,8 +858,10 @@ async def gui_help_keys(ui, ui_wrapper):
     try:
         first_letter_spoken_form, first_letter = alphabet[0]
         letter_example = f"(e.g. you can say \"{first_letter_spoken_form}\" to press {first_letter})"
+        letter_press_example = f"(e.g. you can say \"press {first_letter_spoken_form}\" to press {first_letter})"
     except IndexError:
         letter_example = None
+        letter_press_example = None
     modifiers = list(actions.user.talon_get_active_registry_list("user.modifier_key").items())
     keystroke_example = None
     press_example = None
@@ -901,7 +903,9 @@ async def gui_help_keys(ui, ui_wrapper):
 
                     ui.strong("Dictation Mode")
                     ui.add_space(5)
-                    ui.label("In dictation mode, you say \"press\" and then dictate keystrokes the way you do in command mode")
+                    ui.label("You press keys in dictation mode by saying press and then the key stroke")
+                    if letter_press_example:
+                        ui.label(letter_press_example)
                     ui.separator()
                     if ui_wrapper.command_button("help close"):
                         gui_help_keys.hide()
