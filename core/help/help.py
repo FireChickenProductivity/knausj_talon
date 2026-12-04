@@ -854,6 +854,13 @@ async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minim
 
 @open_gui(y=0, width=0.6, height=0.9, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
+    alphabet = list(actions.user.talon_get_active_registry_list("user.letter").items())
+    try:
+        first_letter_spoken_form, first_letter = alphabet[0]
+        letter_example = f"(e.g. you can say \"{first_letter_spoken_form}\" to press {first_letter})"
+    except IndexError:
+        letter_example = None
+
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
         total_available_height = ui.available_height()
         minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
@@ -870,7 +877,13 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui_wrapper.title("How to Press Keys")
                     ui.strong("Command Mode")
                     ui.add_space(5)
-                    ui.label("You press keys by saying their spoken forms.\n\nYou do a keystroke by saying the names of modifier keys and then a non-modifier key.\n\nModifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\".")
+                    ui.label("You press keys by saying their spoken forms.")
+                    if letter_example:
+                        ui.label(letter_example)
+                    ui_wrapper.spacing()
+                    ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key.")
+                    ui_wrapper.spacing()
+                    ui.label("Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\".")
 
                     ui.strong("Dictation Mode")
                     ui.add_space(5)
@@ -890,7 +903,7 @@ async def gui_help_keys(ui, ui_wrapper):
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width)
+                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
             ui.separator()
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
