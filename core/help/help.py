@@ -850,26 +850,33 @@ async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minim
             if ui_wrapper.button(f"{scroller_name} previous"):
                 page_scroller.page_up()
     
-    
+def format_key_example_text(ui_wrapper, spoken_form, key):
+    return ui_wrapper.concatenate_formatted_text(
+        ("Say ", create_italic_text(spoken_form), " to press: ", key)
+    )
+
+def get_example_from_list(source_list, preferred_value=""):
+    if preferred_value:
+        for key, value in source_list:
+            if preferred_value == value:
+                return key, value
+    try:
+        return source_list[0]
+    except IndexError:
+        return None
 
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     alphabet = list(actions.user.talon_get_active_registry_list("user.letter").items())
-    try:
-        first_letter_spoken_form, first_letter = alphabet[0]
-        letter_example = f"(e.g. you can say \"{first_letter_spoken_form}\" to press {first_letter})"
-        letter_press_example = f"(e.g. you can say \"press {first_letter_spoken_form}\" to press {first_letter})"
-    except IndexError:
-        letter_example = None
-        letter_press_example = None
+    letter_example = get_example_from_list(alphabet)
     modifiers = list(actions.user.talon_get_active_registry_list("user.modifier_key").items())
     keystroke_example = None
     press_example = None
     try:
+        first_modifier_spoken_form, first_modifier = modifiers[0]
         if letter_example:
-            first_modifier_spoken_form, first_modifier = modifiers[0]
-            keystroke_example = f"(e.g. you can say \"{first_modifier_spoken_form} {first_letter_spoken_form}\" to press {first_modifier} + {first_letter})"
-            press_example = f"(e.g. you can say \"press {first_modifier_spoken_form}\" to press {first_modifier})"
+            keystroke_example = f"(e.g. you can say \"{first_modifier_spoken_form} {letter_example[0]}\" to press {first_modifier} + {letter_example[1]})"
+        press_example = f"(e.g. you can say \"press {first_modifier_spoken_form}\" to press {first_modifier})"
     except IndexError:
         pass
 
@@ -897,23 +904,33 @@ async def gui_help_keys(ui, ui_wrapper):
                         ui.strong("Command Mode")
                         ui_wrapper.spacing()
                         ui.label("You press keys by saying their spoken forms")
-                        if letter_example:
-                            ui.label(letter_example)
+                        ui_wrapper.spacing()
+                        ui.label("Examples:")
+                        async with ui.indent("simple_examples"):
+                            if letter_example:
+                                letter_label = format_key_example_text(ui_wrapper, *letter_example)
+                                ui.label(letter_label)
+
                         ui_wrapper.spacing()
                         ui.label("You do a keystroke by saying the names of modifier keys and then a non-modifier key")
-                        if keystroke_example:
-                            ui.label(keystroke_example)
+                        ui.label("Examples:")
+                        async with ui.indent("keystroke_examples"):
+                            if keystroke_example:
+                                ui.label(keystroke_example)
                         ui_wrapper.spacing()
                         ui.label("Key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
-                        if press_example:
-                            ui.label(press_example)
+                        ui.label("Examples:")
+                        async with ui.indent("keystroke_examples"):
+                            if press_example:
+                                ui.label(press_example)
 
                         ui_wrapper.spacing()
                         ui_wrapper.spacing()
                         ui.strong("Dictation Mode")
                         ui_wrapper.spacing()
                         ui.label("You press keys in dictation mode by saying press and then the key stroke")
-                        if letter_press_example:
+                        if letter_example:
+                            letter_press_example = format_key_example_text(ui_wrapper, f"press {letter_example[0]}", letter_example[1])
                             ui.label(letter_press_example)
                         ui_wrapper.spacing()
                         ui.separator()
