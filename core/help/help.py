@@ -902,7 +902,7 @@ async def gui_help_keys(ui, ui_wrapper):
                         if keystroke_example:
                             ui.label(keystroke_example)
                         ui_wrapper.spacing()
-                        ui.label("Modifiers and keys with a * must be used in a keystroke or proceeded by the word \"press\"")
+                        ui.label("Modifiers and key groups with a * must be used in a keystroke or proceeded by the word \"press\"")
                         if press_example:
                             ui.label(press_example)
 
