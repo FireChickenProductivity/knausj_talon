@@ -852,7 +852,7 @@ async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minim
     
     
 
-@open_gui(y=0, width=0.6, height=0.9, refresh_period="500ms")
+@open_gui(y=0, width=0.6, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     alphabet = list(actions.user.talon_get_active_registry_list("user.letter").items())
     try:
@@ -917,12 +917,10 @@ async def gui_help_keys(ui, ui_wrapper):
                 await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
                 ui.add_space(5)
                 await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width)
-            ui.separator()
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
                 ui.add_space(5)
                 await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
-            ui.separator()
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
 
