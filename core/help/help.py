@@ -798,17 +798,11 @@ key_page_scrollers = {}
 for scroller_name in ("arrow", "modifier", "number", "special", "function", "letter", "symbol"):
     key_page_scrollers[scroller_name] = PageScroller()
 
-async def render_key_list(ui, ui_wrapper, name, scroller_name, title, minimum_width):
-    selected_list = name
+async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minimum_width, key_list=None):
     page_scroller = key_page_scrollers[scroller_name]
 
-    # clicking the close button forces a refresh even though we are closing this gui.
-    # #If we are closing this list, just return
-    if not selected_list:
-        return
-
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
-    if (desc := registry.decls.lists[selected_list].desc) is not None:
+    if (desc := registry.decls.lists[list_name].desc) is not None:
         subtitle = desc
     else:
         subtitle = ""
@@ -826,10 +820,11 @@ async def render_key_list(ui, ui_wrapper, name, scroller_name, title, minimum_wi
         row_size, ui_wrapper.get_item_spacing(), page_size
     )
 
-    # get the list
-    talon_list = actions.user.talon_get_active_registry_list(selected_list)
+    if not key_list:
+        talon_list = actions.user.talon_get_active_registry_list(list_name)
+        key_list = list(talon_list.items())
     table = Table(["Spoken Form", "Key"], MAX_COLUMN_LENGTH_FOR_HELP_LIST)
-    table.add_text_rows(list(talon_list.items()))
+    table.add_text_rows(key_list)
     minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
 
 
