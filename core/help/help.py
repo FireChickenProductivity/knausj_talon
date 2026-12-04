@@ -798,7 +798,7 @@ key_page_scrollers = {}
 for scroller_name in ("arrow", "modifier", "number", "special", "function", "letter", "symbol"):
     key_page_scrollers[scroller_name] = PageScroller()
 
-async def render_key_list(ui, ui_wrapper, name, scroller_name, title):
+async def render_key_list(ui, ui_wrapper, name, scroller_name, title, minimum_width):
     selected_list = name
     page_scroller = key_page_scrollers[scroller_name]
 
@@ -843,6 +843,7 @@ async def render_key_list(ui, ui_wrapper, name, scroller_name, title):
             id_salt=title,
             scroller=page_scroller,
             minimum_column_sizes=minimum_column_sizes,
+            minimum_width=minimum_width,
         )
 
     ui_wrapper.spacing()
@@ -870,23 +871,24 @@ async def gui_help_keys(ui, ui_wrapper):
         ui.add_space(5)
         ui.label("In dictation mode, you press keys by saying press and then either a key to press or a keystroke.")
         ui.separator()
+        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/5
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys")
+                await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys", minimum_table_width)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*")
+                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*")
+                await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
             ui.separator()
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys")
-                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys")
+                await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width)
+                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
             ui.separator()
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys")
+                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width)
             ui.separator()
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys")
+                await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
         if ui_wrapper.command_button("help close"):
             gui_help_keys.hide()
 
