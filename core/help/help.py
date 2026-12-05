@@ -964,12 +964,13 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         ui.add_space(5)
         await _render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width, first_column_page_size)
         ui.add_space(5)
-        await _render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, first_column_page_size, key_list=special_keys)
     async with ui.vertical() as vertical_ui:
         second_column_page_size = math.floor(max_rows_per_column/2)
         await _render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
         ui.add_space(5)
-        await _render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, second_column_page_size, key_list=alphabet)
+        await _render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
+    async with ui.vertical() as vertical_ui:
+        await _render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, max_rows_per_column, key_list=alphabet)
     async with ui.vertical() as vertical_ui:
         await _render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin(), max_rows_per_column)
 
@@ -983,7 +984,7 @@ async def gui_help_keys(ui, ui_wrapper):
 
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/4
+        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/5
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical():
                 explanation_region_space = egui.Vec2(
