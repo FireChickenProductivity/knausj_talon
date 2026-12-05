@@ -752,6 +752,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
     update_global_column_sizes decides if this should update the global column sizes
     minimum_width is the amount of width the table should fill
     add_page_title decides if the title should be for the entire page
+    returns: the constructed table for the list. 
     """
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
     if (desc := registry.decls.lists[list_name].desc) is not None:
