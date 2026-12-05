@@ -741,15 +741,25 @@ MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
 LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
 
-async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes: bool=False, minimum_width=None, use_title: bool=False):
-
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False):
+    """Renders a Talon list
+    title is displayed above the list
+    list_name is the name of the list
+    scroller is the table page scroller
+    column_titles is a list of titles to display in the column headers
+    page_size is the number of rows per page
+    talon_list is the Talon list itself. Provide this if already retrieved for consistency
+    update_global_column_sizes decides if this should update the global column sizes
+    minimum_width is the amount of width the table should fill
+    add_page_title decides if the title should be for the entire page
+    """
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
     if (desc := registry.decls.lists[list_name].desc) is not None:
         subtitle = desc
     else:
         subtitle = ""
     
-    if use_title:
+    if add_page_title:
         ui_wrapper.title(title, subtitle)
     else:
         ui_wrapper.header(title)
