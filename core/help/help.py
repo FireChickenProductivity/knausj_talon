@@ -1116,14 +1116,14 @@ class Actions:
                     selected_context_page = 1
 
     def help_key_list_next(name: str):
-        """Advance the key list to the next page"""
+        """Scroll the key list to the next page"""
         if not gui_help_keys.showing:
             return
         scroller = key_page_scrollers[name]
         scroller.page_down()
 
     def help_key_list_previous(name: str):
-        """Advance the key list to the next page"""
+        """Scroll the key list to the previous page"""
         if not gui_help_keys.showing:
             return
         scroller = key_page_scrollers[name]
