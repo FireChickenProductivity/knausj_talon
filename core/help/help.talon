@@ -34,3 +34,4 @@ help re formatters | help re format | re format help:
     user.help_formatters(user.get_reformatters_words(), true)
 
 help keys: user.help_keys()
+^press$: user.help_keys(true)
