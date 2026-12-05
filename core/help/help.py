@@ -21,6 +21,7 @@ from ...core.gui.gui import (
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
 mod.tag("help_open", "tag for commands that are available only when help is visible")
+mod.tag("unprefixed_key_presses", desc="The user can dictate any keystroke without having to say a prefix first")
 mod.setting(
     "help_max_contexts_per_page",
     type=int,
@@ -41,6 +42,7 @@ mod.setting(
 )
 
 ctx = Context()
+key_help_ctx = Context()
 # context name -> commands
 context_command_map = {}
 
@@ -74,6 +76,7 @@ page_scroller: PageScroller | None = None
 # this is being used for the egui migrated guis
 current_gui = None
 minimum_column_sizes = None
+allow_unprefixed_keypress = False
 
 
 def update_minimum_column_sizes(table: Table, ui_wrapper):
@@ -558,6 +561,7 @@ def reset():
     global current_list_page
     global page_scroller
     global current_gui
+    global allow_unprefixed_keypress
 
     current_context_page = 1
     sorted_display_list = []
@@ -571,6 +575,7 @@ def reset():
     current_list_page = 1
     page_scroller = None
     current_gui = None
+    allow_unprefixed_keypress = False
 
 
 def update_active_contexts_cache(active_contexts):
@@ -984,12 +989,15 @@ async def gui_help_keys(ui, ui_wrapper):
 
 @mod.action_class
 class Actions:
-    def help_keys():
+    def help_keys(activate_unprefixed_keypress: bool=False):
         """Show how to press keys"""
-        global current_gui
+        global current_gui, allow_unprefixed_keypress
         hide_all_help_guis()
         reset()
         current_gui = gui_help_keys
+        allow_unprefixed_keypress = activate_unprefixed_keypress
+        if allow_unprefixed_keypress:
+            key_help_ctx.tags = ["user.unprefixed_key_presses"]
         gui_help_keys.show()
         register_events(False)
         ctx.tags = ["user.help_open"]
@@ -1187,6 +1195,15 @@ class Actions:
         refresh_context_command_map()
         register_events(False)
         ctx.tags = []
+        key_help_ctx.tags = []
+
+    def perform_keystroke(keystroke: str):
+        """Perform the keystroke and hide the key help"""
+        global allow_unprefixed_keypress
+        if allow_unprefixed_keypress:
+            allow_unprefixed_keypress = False
+            actions.user.help_hide()
+        actions.key(keystroke)
 
 
 def commands_updated(_):
