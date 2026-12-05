@@ -865,15 +865,18 @@ def get_example_from_list(source_list, preferred_value=""):
     except IndexError:
         return None
 
+def _compute_key_value_pair_list_from_talon_list(name):
+    return list(actions.user.talon_get_active_registry_list(name).items())
+
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
-    alphabet = list(actions.user.talon_get_active_registry_list("user.letter").items())
+    alphabet = _compute_key_value_pair_list_from_talon_list("user.letter")
     letter_example = get_example_from_list(alphabet)
-    modifiers = list(actions.user.talon_get_active_registry_list("user.modifier_key").items())
+    modifiers = _compute_key_value_pair_list_from_talon_list("user.modifier_key")
     modifier_example = get_example_from_list(modifiers, "ctrl")
-    special_keys = list(actions.user.talon_get_active_registry_list("user.special_key").items())
+    special_keys = _compute_key_value_pair_list_from_talon_list("user.special_key")
     special_example = get_example_from_list(special_keys, "escape")
-    arrow_keys = list(actions.user.talon_get_active_registry_list("user.arrow_key").items())
+    arrow_keys = _compute_key_value_pair_list_from_talon_list("user.arrow_key")
     arrow_example = get_example_from_list(arrow_keys)
 
     total_available_height = ui.available_height()
@@ -965,7 +968,7 @@ async def gui_help_keys(ui, ui_wrapper):
             async with ui.vertical() as vertical_ui:
                 await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width)
+                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width, key_list=arrow_keys)
                 ui.add_space(5)
                 await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
                 ui.add_space(5)
