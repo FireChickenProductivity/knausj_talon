@@ -795,7 +795,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
             maximum_height=maximum_height,
             row_height=row_size,
             id_salt="help_list_" + list_name,
-            scroller=page_scroller,
+            scroller=scroller,
             minimum_column_sizes=minimum_column_sizes,
             minimum_width=minimum_width,
         )
