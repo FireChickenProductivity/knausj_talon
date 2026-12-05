@@ -1132,6 +1132,7 @@ class Actions:
             return
         scroller = key_page_scrollers[name]
         scroller.page_down()
+        refresh_gui()
 
     def help_key_list_previous(name: str):
         """Scroll the key list to the previous page"""
@@ -1139,6 +1140,7 @@ class Actions:
             return
         scroller = key_page_scrollers[name]
         scroller.page_up()
+        refresh_gui()
 
     def help_select_index(index: int):
         """Select the context by a number"""
