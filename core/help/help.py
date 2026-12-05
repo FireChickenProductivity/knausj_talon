@@ -741,6 +741,58 @@ MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
 LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
 
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes: bool=False, minimum_width=None, use_title: bool=False):
+
+    # Extract description from list declaration, i.e. mod.list(..., desc=...))
+    if (desc := registry.decls.lists[list_name].desc) is not None:
+        subtitle = desc
+    else:
+        subtitle = ""
+    
+    if use_title:
+        ui_wrapper.title(title, subtitle)
+    else:
+        ui_wrapper.header(title)
+        ui.strong(subtitle)
+
+    # setup paging handling
+    scroller.page_size = page_size
+    row_size = ui_wrapper.get_label_row_size()
+    maximum_height = compute_table_height(
+        row_size, ui_wrapper.get_item_spacing(), page_size
+    )
+
+    # get the list
+    if not talon_list:
+        talon_list = _compute_key_value_pair_list_from_talon_list(list_name)
+
+    # set up the table
+    table = Table(column_titles, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
+    table.add_text_rows(talon_list)
+    if update_global_column_sizes:
+        minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
+    else:
+        minimum_column_sizes = minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
+    
+    if not minimum_width:
+        minimum_width = ui_wrapper.get_remaining_width_excluding_margin()
+
+    # show the rows in a table
+    if table.has_rows():
+        await ui_wrapper.render_table(
+            table,
+            maximum_height=maximum_height,
+            row_height=row_size,
+            id_salt="help_list_" + list_name,
+            scroller=page_scroller,
+            minimum_column_sizes=minimum_column_sizes,
+            minimum_width=minimum_width,
+        )
+
+    return table
+
+
+
 
 @open_gui(y=0, refresh_period="500ms")
 async def gui_list_help(ui, ui_wrapper):
@@ -755,41 +807,10 @@ async def gui_list_help(ui, ui_wrapper):
     # show list name and description for the title
     title = f"List: {selected_list}"
 
-    # Extract description from list declaration, i.e. mod.list(..., desc=...))
-    if (desc := registry.decls.lists[selected_list].desc) is not None:
-        subtitle = desc
-    else:
-        subtitle = ""
-
-    ui_wrapper.title(title, subtitle)
-
-    # setup paging handling
+    column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
-    page_scroller.page_size = page_size
-    row_size = ui_wrapper.get_label_row_size()
-    maximum_height = compute_table_height(
-        row_size, ui_wrapper.get_item_spacing(), page_size
-    )
 
-    # get the list
-    talon_list = actions.user.talon_get_active_registry_list(selected_list)
-    headers = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
-    table = Table(headers, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
-    table.add_text_rows(list(talon_list.items()))
-    minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
-
-    # show the rows in a table
-    if table.has_rows():
-        headers = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
-        await ui_wrapper.render_table(
-            table,
-            maximum_height=maximum_height,
-            row_height=row_size,
-            id_salt="help_list",
-            scroller=page_scroller,
-            minimum_column_sizes=minimum_column_sizes,
-            minimum_width=ui_wrapper.get_remaining_width_excluding_margin(),
-        )
+    table = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, update_global_column_sizes=True)
 
     ui_wrapper.spacing()
 
@@ -810,43 +831,8 @@ async def _render_key_list(ui, ui_wrapper, list_name, scroller_name, title, mini
     """Renders a key list for the key help. """
     page_scroller = key_page_scrollers[scroller_name]
 
-    # Extract description from list declaration, i.e. mod.list(..., desc=...))
-    if (desc := registry.decls.lists[list_name].desc) is not None:
-        subtitle = desc
-    else:
-        subtitle = ""
-
-    ui_wrapper.header(title)
-    if subtitle:
-        ui.strong(subtitle)
-
-
-    # setup paging handling
-    page_scroller.page_size = page_size
-    row_size = ui_wrapper.get_label_row_size()
-    maximum_height = compute_table_height(
-        row_size, ui_wrapper.get_item_spacing(), page_size
-    )
-
-    if not key_list:
-        talon_list = actions.user.talon_get_active_registry_list(list_name)
-        key_list = list(talon_list.items())
-    table = Table(["Spoken Form", "Key"], MAX_COLUMN_LENGTH_FOR_HELP_LIST)
-    table.add_text_rows(key_list)
-    minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
-
-
-    # show the rows in a table
-    if table.has_rows():
-        await ui_wrapper.render_table(
-            table,
-            maximum_height=maximum_height,
-            row_height=row_size,
-            id_salt=title,
-            scroller=page_scroller,
-            minimum_column_sizes=minimum_column_sizes,
-            minimum_width=minimum_width,
-        )
+    column_titles = ["Spoken Form", "Key"]
+    table = await _render_talon_list(ui, ui_wrapper, title, list_name, page_scroller, column_titles, page_size, talon_list=key_list, minimum_width=minimum_width)
 
     # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
     if len(table) > page_size:
