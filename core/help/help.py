@@ -798,7 +798,7 @@ key_page_scrollers = {}
 for scroller_name in ("arrow", "modifier", "number", "special", "function", "letter", "symbol"):
     key_page_scrollers[scroller_name] = PageScroller()
 
-async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minimum_width, key_list=None):
+async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minimum_width, page_size, key_list=None):
     page_scroller = key_page_scrollers[scroller_name]
 
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
@@ -813,7 +813,6 @@ async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minim
 
 
     # setup paging handling
-    page_size = settings.get("user.help_max_command_lines_per_page")
     page_scroller.page_size = page_size
     row_size = ui_wrapper.get_label_row_size()
     maximum_height = compute_table_height(
@@ -965,20 +964,23 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui_wrapper.spacing()
                     if ui_wrapper.command_button("help close"):
                         gui_help_keys.hide()
+            max_rows_per_column = settings.get("user.help_max_command_lines_per_page")
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width)
+                first_column_page_size = math.floor(max_rows_per_column/4)
+                await render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width, first_column_page_size)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width, key_list=arrow_keys)
+                await render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width, first_column_page_size, key_list=arrow_keys)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width)
+                await render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width, first_column_page_size)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, key_list=special_keys)
+                await render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, first_column_page_size, key_list=special_keys)
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width)
+                second_column_page_size = math.floor(max_rows_per_column/2)
+                await render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
                 ui.add_space(5)
-                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, key_list=alphabet)
+                await render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, second_column_page_size, key_list=alphabet)
             async with ui.vertical() as vertical_ui:
-                await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin())
+                await render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin(), max_rows_per_column)
 
 @mod.action_class
 class Actions:
