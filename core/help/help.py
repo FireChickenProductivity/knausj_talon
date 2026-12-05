@@ -20,6 +20,7 @@ from ...core.gui.gui import (
 
 mod = Module()
 mod.list("help_contexts", desc="list of available contexts")
+mod.list("help_key_list_name", desc="The name of a key list rendered by the help system")
 mod.tag("help_open", "tag for commands that are available only when help is visible")
 mod.tag("unprefixed_key_presses", desc="The user can dictate any keystroke without having to say a prefix first")
 mod.setting(
@@ -848,10 +849,10 @@ async def render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minim
     if len(table) > page_size:
         ui_wrapper.spacing()
         async with ui.horizontal_wrapped():
-            if ui_wrapper.button(f"{scroller_name} next"):
+            if ui_wrapper.command_button(f"{scroller_name} next"):
                 page_scroller.page_down()
 
-            if ui_wrapper.button(f"{scroller_name} previous"):
+            if ui_wrapper.command_button(f"{scroller_name} previous"):
                 page_scroller.page_up()
     
 def format_key_example_text(ui_wrapper, spoken_form, key):
@@ -1113,6 +1114,20 @@ class Actions:
                     selected_context_page += 1
                 else:
                     selected_context_page = 1
+
+    def help_key_list_next(name: str):
+        """Advance the key list to the next page"""
+        if not gui_help_keys.showing:
+            return
+        scroller = key_page_scrollers[name]
+        scroller.page_down()
+
+    def help_key_list_previous(name: str):
+        """Advance the key list to the next page"""
+        if not gui_help_keys.showing:
+            return
+        scroller = key_page_scrollers[name]
+        scroller.page_up()
 
     def help_select_index(index: int):
         """Select the context by a number"""
