@@ -956,8 +956,9 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
     max_rows_per_column = settings.get("user.help_max_command_lines_per_page")
+    HEADER_SIZE = 4
     async with ui.vertical() as vertical_ui:
-        first_column_page_size = math.floor(max_rows_per_column/4)
+        first_column_page_size = math.floor((max_rows_per_column - HEADER_SIZE*3)/3)
         await _render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width, first_column_page_size, key_list=modifiers)
         ui.add_space(5)
         await _render_key_list(vertical_ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width, first_column_page_size, key_list=arrow_keys)
@@ -965,7 +966,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         await _render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width, first_column_page_size)
         ui.add_space(5)
     async with ui.vertical() as vertical_ui:
-        second_column_page_size = math.floor(max_rows_per_column/2)
+        second_column_page_size = math.floor((max_rows_per_column - HEADER_SIZE*2)/2)
         await _render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
         ui.add_space(5)
         await _render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
