@@ -961,12 +961,12 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         ui_wrapper.get_label_row_size(), ui_wrapper.get_item_spacing(), 1
     )
     HEADER_SIZE = 4
+    BUTTON_SIZE = 1
 
     number_keys = _compute_key_value_pair_list_from_talon_list("user.number_key")
     function_keys = _compute_key_value_pair_list_from_talon_list("user.function_key")
-    
     async with ui.vertical() as vertical_ui:
-        first_column_page_size = math.floor((max_rows_per_column)/3) - HEADER_SIZE
+        first_column_page_size = math.floor((max_rows_per_column)/3) - HEADER_SIZE - BUTTON_SIZE
         unused_rows = max_rows_per_column - len(modifiers) - len(arrow_keys) - len(number_keys) - HEADER_SIZE*3
         padding_space = max(0, unused_rows*height_per_row/2)
         await _render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width, first_column_page_size, key_list=modifiers)
@@ -976,7 +976,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         await _render_key_list(vertical_ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width, first_column_page_size, key_list=number_keys)
     
     async with ui.vertical() as vertical_ui:
-        second_column_page_size = math.floor((max_rows_per_column)/2) - HEADER_SIZE
+        second_column_page_size = math.floor((max_rows_per_column)/2) - HEADER_SIZE - BUTTON_SIZE
         unused_rows = max_rows_per_column - len(special_keys) - len(function_keys) - HEADER_SIZE*2
         padding_space = max(0, unused_rows*height_per_row)
         await _render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
