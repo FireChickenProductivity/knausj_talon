@@ -988,8 +988,9 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         await _render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
     async with ui.vertical() as vertical_ui:
         await _render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, max_rows_per_column, key_list=alphabet)
+    final_width = ui_wrapper.get_remaining_width_excluding_margin()
     async with ui.vertical() as vertical_ui:
-        await _render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", ui_wrapper.get_remaining_width_excluding_margin(), max_rows_per_column)
+        await _render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", final_width, max_rows_per_column)
 
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
@@ -1001,7 +1002,7 @@ async def gui_help_keys(ui, ui_wrapper):
 
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/5
+        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/5 - ui_wrapper.get_scrollbar_width()
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical():
                 explanation_region_space = egui.Vec2(
