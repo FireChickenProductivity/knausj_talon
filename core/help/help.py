@@ -955,6 +955,10 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
     if ui_wrapper.command_button("help close"):
         gui_help_keys.hide()
 
+def _compute_number_of_unused_rows(max_rows_per_column, page_size, header_size, lists):
+    num_buttons = sum(1 if len(l) > page_size else 0 for l in lists)
+    return max_rows_per_column - sum(min(page_size, len(l)) for l in lists) - header_size*len(lists) - num_buttons
+
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
     max_rows_per_column = settings.get("user.help_max_command_lines_per_page")
     height_per_row = compute_table_height(
@@ -967,7 +971,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     function_keys = _compute_key_value_pair_list_from_talon_list("user.function_key")
     async with ui.vertical() as vertical_ui:
         first_column_page_size = math.floor((max_rows_per_column)/3) - HEADER_SIZE - BUTTON_SIZE
-        unused_rows = max_rows_per_column - len(modifiers) - len(arrow_keys) - len(number_keys) - HEADER_SIZE*3
+        unused_rows = _compute_number_of_unused_rows(max_rows_per_column, first_column_page_size, HEADER_SIZE, (modifiers, arrow_keys, number_keys))
         padding_space = max(0, unused_rows*height_per_row/2)
         await _render_key_list(vertical_ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width, first_column_page_size, key_list=modifiers)
         ui.add_space(padding_space)
@@ -977,7 +981,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     
     async with ui.vertical() as vertical_ui:
         second_column_page_size = math.floor((max_rows_per_column)/2) - HEADER_SIZE - BUTTON_SIZE
-        unused_rows = max_rows_per_column - len(special_keys) - len(function_keys) - HEADER_SIZE*2
+        unused_rows = _compute_number_of_unused_rows(max_rows_per_column, second_column_page_size, HEADER_SIZE, (special_keys, function_keys))
         padding_space = max(0, unused_rows*height_per_row)
         await _render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
         ui.add_space(padding_space)
