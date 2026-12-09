@@ -957,14 +957,14 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
 def _compute_number_of_unused_rows(max_rows_per_column, page_size, header_size, lists):
     num_buttons = sum(1 if len(l) > page_size else 0 for l in lists)
-    return max_rows_per_column - sum(min(page_size, len(l)) for l in lists) - header_size*len(lists) - num_buttons
+    return max_rows_per_column + header_size + 1 - sum(min(page_size, len(l)) for l in lists) - header_size*len(lists) - num_buttons
 
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
     max_rows_per_column = settings.get("user.help_max_command_lines_per_page")
     height_per_row = compute_table_height(
         ui_wrapper.get_label_row_size(), ui_wrapper.get_item_spacing(), 1
     )
-    HEADER_SIZE = 4
+    HEADER_SIZE = 5
     BUTTON_SIZE = 1
 
     number_keys = _compute_key_value_pair_list_from_talon_list("user.number_key")
