@@ -843,17 +843,18 @@ async def _render_key_list(ui, ui_wrapper, list_name, scroller_name, title, mini
     page_scroller = key_page_scrollers[scroller_name]
 
     column_titles = ["Spoken Form", "Key"]
-    table = await _render_talon_list(ui, ui_wrapper, title, list_name, page_scroller, column_titles, page_size, talon_list=key_list, minimum_width=minimum_width)
+    async with ui.group():
+        table = await _render_talon_list(ui, ui_wrapper, title, list_name, page_scroller, column_titles, page_size, talon_list=key_list, minimum_width=minimum_width)
 
-    # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
-    if len(table) > page_size:
-        ui_wrapper.spacing()
-        async with ui.horizontal_wrapped():
-            if ui_wrapper.command_button(f"{scroller_name} next"):
-                page_scroller.page_down()
+        # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
+        if len(table) > page_size:
+            ui_wrapper.spacing()
+            async with ui.horizontal_wrapped():
+                if ui_wrapper.command_button(f"{scroller_name} next"):
+                    page_scroller.page_down()
 
-            if ui_wrapper.command_button(f"{scroller_name} previous"):
-                page_scroller.page_up()
+                if ui_wrapper.command_button(f"{scroller_name} previous"):
+                    page_scroller.page_up()
     
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
