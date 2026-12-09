@@ -957,15 +957,16 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
 def _compute_number_of_unused_rows(max_rows_per_column, page_size, header_size, lists):
     num_buttons = sum(1 if len(l) > page_size else 0 for l in lists)
-    return max_rows_per_column + header_size + 1 - sum(min(page_size, len(l)) for l in lists) - header_size*len(lists) - num_buttons
+    return max_rows_per_column - sum(min(page_size, len(l)) for l in lists) - header_size*len(lists) - num_buttons
 
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
-    max_rows_per_column = settings.get("user.help_max_command_lines_per_page")
+    HEADER_SIZE = 5
+    BUTTON_SIZE = 1
+    page_size = settings.get("user.help_max_command_lines_per_page")
+    max_rows_per_column = page_size + HEADER_SIZE + BUTTON_SIZE
     height_per_row = compute_table_height(
         ui_wrapper.get_label_row_size(), ui_wrapper.get_item_spacing(), 1
     )
-    HEADER_SIZE = 5
-    BUTTON_SIZE = 1
 
     number_keys = _compute_key_value_pair_list_from_talon_list("user.number_key")
     function_keys = _compute_key_value_pair_list_from_talon_list("user.function_key")
@@ -987,10 +988,10 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         ui.add_space(padding_space)
         await _render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
     async with ui.vertical() as vertical_ui:
-        await _render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, max_rows_per_column, key_list=alphabet)
+        await _render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, page_size, key_list=alphabet)
     final_width = ui_wrapper.get_remaining_width_excluding_margin()
     async with ui.vertical() as vertical_ui:
-        await _render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", final_width, max_rows_per_column)
+        await _render_key_list(vertical_ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", final_width, page_size)
 
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
