@@ -966,9 +966,9 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         ui.add_space(5)
     async with ui.vertical() as vertical_ui:
         second_column_page_size = math.floor(max_rows_per_column/2)
-        await _render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
-        ui.add_space(5)
         await _render_key_list(vertical_ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
+        ui.add_space(5)
+        await _render_key_list(vertical_ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
     async with ui.vertical() as vertical_ui:
         await _render_key_list(vertical_ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, max_rows_per_column, key_list=alphabet)
     async with ui.vertical() as vertical_ui:
