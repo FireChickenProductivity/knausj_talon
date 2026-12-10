@@ -94,7 +94,7 @@ def update_minimum_column_sizes(new_sizes: list[float]):
 
 def update_minimum_column_sizes_from_table(table: Table, ui_wrapper):
     new_sizes = table.get_max_column_widths(ui_wrapper)
-    update_minimum_column_sizes(new_sizes)
+    return update_minimum_column_sizes(new_sizes)
 
 def update_title():
     global live_update
@@ -751,7 +751,7 @@ class TableRenderingResult:
     table: Table
     minimum_column_sizes: list[float]
 
-async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False) -> TableRenderingResult:
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None) -> TableRenderingResult:
     """Renders a Talon list
     title is displayed above the list
     list_name is the name of the list
@@ -762,8 +762,15 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
     update_global_column_sizes decides if this should update the global column sizes
     minimum_width is the amount of width the table should fill
     add_page_title decides if the title should be for the entire page
+    max_column_length is an optional override for the max character length for each column
+
     returns: the constructed table for the list. 
     """
+
+    if max_column_length is None:
+        max_column_length = MAX_COLUMN_LENGTH_FOR_HELP_LIST
+        
+
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
     if (desc := registry.decls.lists[list_name].desc) is not None:
         subtitle = desc
@@ -788,7 +795,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
         talon_list = _compute_key_value_pair_list_from_talon_list(list_name)
 
     # set up the table
-    table = Table(column_titles, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
+    table = Table(column_titles, max_column_length)
     table.add_text_rows(talon_list)
     if update_global_column_sizes:
         minimum_column_sizes = update_minimum_column_sizes_from_table(table, ui_wrapper)
@@ -868,6 +875,7 @@ class MultiTableRenderer:
     max_page_size: int
     default_minimum_width: float
     default_column_titles: list[str]
+    max_column_length: int | None=None
     minimum_column_sizes: list[float] = field(default_factory=list, init=False)
 
     async def _render_list(self, subtable: SubTable, page_size: int):
@@ -876,7 +884,7 @@ class MultiTableRenderer:
         column_titles = subtable.column_titles or self.default_column_titles
         minimum_width = subtable.minimum_width or self.default_minimum_width
         async with self.ui.group():
-            table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width)
+            table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length)
             table = table_rendering_result.table
             self.minimum_column_sizes.extend(table_rendering_result.minimum_column_sizes)
 
@@ -1006,7 +1014,8 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         key_page_scrollers,
         page_size,
         minimum_table_width,
-        ["Spoken Form", "Key"]
+        ["Spoken Form", "Key"],
+        20,
     )
 
     await table_renderer.render_column(
