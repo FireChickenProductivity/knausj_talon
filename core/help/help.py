@@ -785,7 +785,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
     if update_global_column_sizes:
         minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
     else:
-        minimum_column_sizes = minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
+        minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
     
     if not minimum_width:
         minimum_width = ui_wrapper.get_remaining_width_excluding_margin()
