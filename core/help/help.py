@@ -983,7 +983,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     
     async with ui.vertical():
         second_column_page_size = math.floor((max_rows_per_column)/2) - HEADER_SIZE - BUTTON_SIZE
-        unused_rows = _compute_number_of_unused_rows(max_rows_per_column, second_column_page_size, HEADER_SIZE, (special_keys, function_keys))
+        unused_rows = _compute_number_of_unused_rows(max_rows_per_column, second_column_page_size, HEADER_SIZE, (special_keys, function_keys)) +0.5
         padding_space = max(0, unused_rows*height_per_row - item_spacing)
         await _render_key_list(ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
         ui.add_space(padding_space)
