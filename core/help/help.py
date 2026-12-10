@@ -1003,14 +1003,12 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
             SubTable("user.number_key", "number", "Number Keys*"),
         ]
     )
-
     await table_renderer.render_column(
         [
             SubTable("user.special_key", "special", "Special Keys", special_keys),
             SubTable("user.function_key", "function", "Function Keys"),
         ]
     )
-
     await table_renderer.render_column(
         [SubTable("user.letter", "letter", "Letter Keys", alphabet)]
     )
