@@ -930,8 +930,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 
    
     ui_wrapper.title("How to Press Keys")
-    ui_wrapper.spacing()
-    ui_wrapper.spacing()
+    ui_wrapper.spacing(2)
     ui.strong("Command Mode")
     ui_wrapper.spacing()
     ui.label("You press keys by saying their spoken forms")
@@ -968,8 +967,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
             arrow_keystroke_label = _format_key_example_text(ui_wrapper, f"{modifier_example[0]} {arrow_example[0]}", f"{modifier_example[1]}-{arrow_example[1]}")
             ui.label(arrow_keystroke_label)
 
-    ui_wrapper.spacing()
-    ui_wrapper.spacing()
+    ui_wrapper.spacing(2)
     ui.strong("Dictation Mode")
     ui_wrapper.spacing()
     ui.label("You press keys in dictation mode by saying press and then the key stroke")

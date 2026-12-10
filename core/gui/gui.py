@@ -529,10 +529,10 @@ class UIWrapper:
         italic_text = create_italic_text(text)
         return self.button(italic_text, ui)
 
-    def spacing(self, ui=None):
+    def spacing(self, factor: float=1.0, ui=None):
         """Add space based on the default text size"""
         ui = self._ui(ui)
-        ui.add_space(compute_text_size())
+        ui.add_space(factor*compute_text_size())
 
     async def warning_text(self, text, ui=None):
         """Formats the text for a warning message"""
