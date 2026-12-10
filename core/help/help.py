@@ -1015,7 +1015,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         page_size,
         minimum_table_width,
         ["Spoken Form", "Key"],
-        20,
+        max_column_length=20,
     )
 
     await table_renderer.render_column(
