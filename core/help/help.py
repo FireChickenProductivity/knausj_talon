@@ -994,7 +994,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
     ui_wrapper.spacing()
     ui.strong("Press Command")
     press_command_explanation = ui_wrapper.concatenate_formatted_text(
-        ("You can open this window by saying only the word ", create_italic_text("press"), " and then pausing.\nYou can then say any key or keystroke to press the corresponding keys and close this window.")
+        ("In command mode, you can open this window by saying only the word ", create_italic_text("press"), " and then pausing.\nYou can then dictate any key without having to say the word press again, and the next key command closes this window.")
     )
     ui.label(press_command_explanation)
     ui_wrapper.spacing()
