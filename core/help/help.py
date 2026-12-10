@@ -832,9 +832,7 @@ async def gui_list_help(ui, ui_wrapper):
     if not selected_list:
         return
 
-    # show list name and description for the title
     title = f"List: {selected_list}"
-
     column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
 
