@@ -3,6 +3,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any, Optional
+from dataclasses import dataclass
 
 from talon import Context, Module, actions, imgui, registry, settings
 
@@ -12,6 +13,7 @@ from ...core.gui.gui import (
     PageScroller,
     Table,
     TextRow,
+    UIWrapper,
     compute_table_height,
     create_bold_text,
     create_italic_text,
@@ -837,6 +839,47 @@ async def gui_list_help(ui, ui_wrapper):
 key_page_scrollers = {}
 for scroller_name in ("arrow", "modifier", "number", "special", "function", "letter", "symbol"):
     key_page_scrollers[scroller_name] = PageScroller()
+
+@dataclass
+class SubTable:
+    list_name: str
+    scroller_name: str
+    title: str
+    key_list=None
+    minimum_width: float | None=None
+    column_titles: list[str] | None=None
+
+
+@dataclass
+class MultiTableRenderer:
+    ui: egui.Ui
+    ui_wrapper: UIWrapper
+    page_scrollers: dict[str, PageScroller]
+    max_page_size: int
+    default_minimum_width: float
+    default_column_titles: list[str]
+
+    async def _render_list(self, subtable: SubTable, page_size: int):
+        scroller = self.page_scrollers[scroller_name]
+
+        column_titles = subtable.column_titles or self.default_column_titles
+        minimum_width = subtable.minimum_width or self.default_minimum_width
+        async with self.ui.group():
+            table = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width)
+
+            # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
+            if len(table) > page_size:
+                self.ui_wrapper.spacing()
+                async with self.ui.horizontal_wrapped():
+                    if self.ui_wrapper.command_button(f"{scroller_name} next"):
+                        scroller.page_down()
+
+                    if self.ui_wrapper.command_button(f"{scroller_name} previous"):
+                        scroller.page_up()
+
+    async def render_column(self, tables: list[SubTable]):
+        pass
+
 
 async def _render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minimum_width, page_size, key_list=None):
     """Renders a key list for the key help. """
