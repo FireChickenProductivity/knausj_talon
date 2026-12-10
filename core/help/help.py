@@ -877,7 +877,8 @@ class MultiTableRenderer:
     minimum_column_sizes: list[float] = field(default_factory=list, init=False)
 
     async def _render_list(self, subtable: SubTable, page_size: int):
-        scroller = self.page_scrollers[subtable.scroller_name]
+        scroller_name = subtable.scroller_name
+        scroller = self.page_scrollers[scroller_name]
 
         column_titles = subtable.column_titles or self.default_column_titles
         minimum_width = subtable.minimum_width or self.default_minimum_width
