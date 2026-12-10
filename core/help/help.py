@@ -3,7 +3,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any, Optional
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from talon import Context, Module, actions, imgui, registry, settings
 
@@ -82,16 +82,19 @@ minimum_column_sizes = None
 allow_unprefixed_keypress = False
 
 
-def update_minimum_column_sizes(table: Table, ui_wrapper):
+def update_minimum_column_sizes(new_sizes: list[float]):
     global minimum_column_sizes
     old = minimum_column_sizes
-    minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
+    minimum_column_sizes = new_sizes
     # if the width changes, then auto size again
     # the last attempt at having the GUI internally auto size on encountering a width change failed
     if old != minimum_column_sizes and current_gui:
         current_gui.auto_size_next_frame()
     return minimum_column_sizes
 
+def update_minimum_column_sizes_from_table(table: Table, ui_wrapper):
+    new_sizes = table.get_max_column_widths(ui_wrapper)
+    update_minimum_column_sizes(new_sizes)
 
 def update_title():
     global live_update
@@ -119,7 +122,7 @@ async def gui_formatters(ui, ui_wrapper):
     column_titles = ["Spoken Form", "Example"]
     table = Table(column_titles, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
     table.add_text_rows(list(formatters_words.items()))
-    minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
+    minimum_column_sizes = update_minimum_column_sizes_from_table(table, ui_wrapper)
 
     if table.has_rows():
         await ui_wrapper.render_table(
@@ -253,7 +256,7 @@ async def gui_operators(ui, ui_wrapper):
         maximum_height = compute_table_height(
             row_size, ui_wrapper.get_item_spacing(), page_scroller.page_size
         )
-        minimum_column_sizes = update_minimum_column_sizes(operators_text, ui_wrapper)
+        minimum_column_sizes = update_minimum_column_sizes_from_table(operators_text, ui_wrapper)
 
         await ui_wrapper.render_table(
             table_info=operators_text,
@@ -788,7 +791,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
     table = Table(column_titles, MAX_COLUMN_LENGTH_FOR_HELP_LIST)
     table.add_text_rows(talon_list)
     if update_global_column_sizes:
-        minimum_column_sizes = update_minimum_column_sizes(table, ui_wrapper)
+        minimum_column_sizes = update_minimum_column_sizes_from_table(table, ui_wrapper)
     else:
         minimum_column_sizes = table.get_max_column_widths(ui_wrapper)
     
@@ -858,12 +861,14 @@ class SubTable:
 
 @dataclass
 class MultiTableRenderer:
+    """Renders multiple tables in columns. Intended to be used once per render frame. After render, use minimum_column_sizes to update the current minimum column sizes if needed for conditional auto sizing"""
     ui: egui.Ui
     ui_wrapper: UIWrapper
     page_scrollers: dict[str, PageScroller]
     max_page_size: int
     default_minimum_width: float
     default_column_titles: list[str]
+    minimum_column_sizes: list[float] = field(default_factory=list, init=False)
 
     async def _render_list(self, subtable: SubTable, page_size: int):
         scroller = self.page_scrollers[subtable.scroller_name]
@@ -873,6 +878,7 @@ class MultiTableRenderer:
         async with self.ui.group():
             table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width)
             table = table_rendering_result.table
+            self.minimum_column_sizes.extend(table_rendering_result.minimum_column_sizes)
 
             # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
             if len(table) > page_size:
@@ -1023,6 +1029,8 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     await table_renderer.render_column(
         [SubTable("user.symbol_key", "symbol", "Symbol Keys", minimum_width=final_width)]
     )
+
+    update_minimum_column_sizes(table_renderer.minimum_column_sizes)
     
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
