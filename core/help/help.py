@@ -955,10 +955,6 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
     if ui_wrapper.command_button("help close"):
         gui_help_keys.hide()
 
-def _compute_number_of_unused_rows(max_rows_per_column, page_size, header_size, lists):
-    num_buttons = sum(1 if len(l) > page_size else 0 for l in lists)
-    return max_rows_per_column - sum(min(page_size, len(l)) for l in lists) - header_size*len(lists) - num_buttons
-
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
     HEADER_SIZE = 5
     BUTTON_SIZE = 1
