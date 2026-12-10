@@ -743,7 +743,12 @@ MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
 LIST_KEY_HEADER = "Spoken Form"
 LIST_VALUE_HEADER = "Value"
 
-async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False):
+@dataclass
+class TableRenderingResult:
+    table: Table
+    minimum_column_sizes: list[float]
+
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False) -> TableRenderingResult:
     """Renders a Talon list
     title is displayed above the list
     list_name is the name of the list
@@ -802,7 +807,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
             minimum_width=minimum_width,
         )
 
-    return table
+    return TableRenderingResult(table, minimum_column_sizes)
 
 
 
@@ -823,7 +828,8 @@ async def gui_list_help(ui, ui_wrapper):
     column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
 
-    table = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, update_global_column_sizes=True)
+    table_rendering_result = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, update_global_column_sizes=True)
+    table = table_rendering_result.table
 
     ui_wrapper.spacing()
 
@@ -865,7 +871,8 @@ class MultiTableRenderer:
         column_titles = subtable.column_titles or self.default_column_titles
         minimum_width = subtable.minimum_width or self.default_minimum_width
         async with self.ui.group():
-            table = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width)
+            table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width)
+            table = table_rendering_result.table
 
             # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
             if len(table) > page_size:
