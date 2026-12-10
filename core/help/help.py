@@ -964,29 +964,17 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     BUTTON_SIZE = 1
     page_size = settings.get("user.help_max_command_lines_per_page")
     max_rows_per_column = page_size + HEADER_SIZE + BUTTON_SIZE
-    item_spacing = ui_wrapper.get_item_spacing()
-    height_per_row = (compute_table_height(
-        ui_wrapper.get_label_row_size(), item_spacing, page_size
-    ))/page_size
 
     number_keys = _compute_key_value_pair_list_from_talon_list("user.number_key")
-    function_keys = _compute_key_value_pair_list_from_talon_list("user.function_key")
     async with ui.vertical():
         first_column_page_size = math.floor((max_rows_per_column)/3) - HEADER_SIZE - BUTTON_SIZE
-        unused_rows = _compute_number_of_unused_rows(max_rows_per_column, first_column_page_size, HEADER_SIZE, (modifiers, arrow_keys, number_keys))
-        padding_space = max(0, unused_rows*height_per_row/2 - item_spacing*3)
         await _render_key_list(ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width, first_column_page_size, key_list=modifiers)
-        ui.add_space(padding_space)
         await _render_key_list(ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width, first_column_page_size, key_list=arrow_keys)
-        ui.add_space(padding_space)
         await _render_key_list(ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width, first_column_page_size, key_list=number_keys)
     
     async with ui.vertical():
         second_column_page_size = math.floor((max_rows_per_column)/2) - HEADER_SIZE - BUTTON_SIZE
-        unused_rows = _compute_number_of_unused_rows(max_rows_per_column, second_column_page_size, HEADER_SIZE, (special_keys, function_keys)) +0.5
-        padding_space = max(0, unused_rows*height_per_row - item_spacing)
         await _render_key_list(ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
-        ui.add_space(padding_space)
         await _render_key_list(ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
     async with ui.vertical():
         await _render_key_list(ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, page_size, key_list=alphabet)
