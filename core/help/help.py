@@ -1000,7 +1000,7 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         [
             SubTable("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
             SubTable("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
-            SubTable("user.number_key", "number", "Number Keys*", special_keys),
+            SubTable("user.number_key", "number", "Number Keys*"),
         ]
     )
 
