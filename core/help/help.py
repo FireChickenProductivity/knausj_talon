@@ -985,8 +985,6 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
         gui_help_keys.hide()
 
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
-    HEADER_SIZE = 5
-    BUTTON_SIZE = 1
     page_size = settings.get("user.help_max_command_lines_per_page")
 
     table_renderer = MultiTableRenderer(
