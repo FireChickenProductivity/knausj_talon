@@ -1030,9 +1030,8 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     await table_renderer.render_column(
         [SubTable("user.letter", "letter", "Letter Keys", alphabet)]
     )
-    final_width = ui_wrapper.get_remaining_width_excluding_margin()
     await table_renderer.render_column(
-        [SubTable("user.symbol_key", "symbol", "Symbol Keys", minimum_width=final_width)]
+        [SubTable("user.symbol_key", "symbol", "Symbol Keys")]
     )
 
     update_minimum_column_sizes(table_renderer.minimum_column_sizes)
