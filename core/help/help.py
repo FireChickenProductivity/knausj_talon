@@ -1046,7 +1046,10 @@ async def gui_help_keys(ui, ui_wrapper):
 
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        minimum_table_width = ui_wrapper.get_remaining_width_excluding_margin()/5 - ui_wrapper.get_scrollbar_width()
+        minimum_table_width = 175*settings.get("imgui.scale")/1.3
+        async with ui.horizontal():
+            # this padding is needed for the tables to work correctly with the auto sizing
+            ui.add_space((minimum_table_width+ui_wrapper.get_scrollbar_width())*5)
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical():
                 explanation_region_space = egui.Vec2(
