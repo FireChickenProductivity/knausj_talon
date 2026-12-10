@@ -861,7 +861,7 @@ class SubTable:
 
 @dataclass
 class MultiTableRenderer:
-    """Renders multiple tables in columns. Intended to be used once per render frame. After render, use minimum_column_sizes to update the current minimum column sizes if needed for conditional auto sizing"""
+    """Renders multiple tables in columns. Intended to be used once per render frame. After rendering all the columns, use minimum_column_sizes to update the current minimum column sizes if needed for conditional auto sizing"""
     ui: egui.Ui
     ui_wrapper: UIWrapper
     page_scrollers: dict[str, PageScroller]
