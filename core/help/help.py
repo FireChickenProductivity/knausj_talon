@@ -845,7 +845,7 @@ class SubTable:
     list_name: str
     scroller_name: str
     title: str
-    key_list=None
+    key_list: list[tuple[str, str]] | None=None
     minimum_width: float | None=None
     column_titles: list[str] | None=None
 
@@ -878,27 +878,13 @@ class MultiTableRenderer:
                         scroller.page_up()
 
     async def render_column(self, tables: list[SubTable]):
-        pass
+        header_size = 5
+        button_size = 1
+        page_size = math.floor((self.max_page_size + header_size + button_size)/len(tables)) - header_size - button_size
+        async with self.ui.vertical():
+            for table in tables:
+                await self._render_list(table, page_size)
 
-
-async def _render_key_list(ui, ui_wrapper, list_name, scroller_name, title, minimum_width, page_size, key_list=None):
-    """Renders a key list for the key help. """
-    page_scroller = key_page_scrollers[scroller_name]
-
-    column_titles = ["Spoken Form", "Key"]
-    async with ui.group():
-        table = await _render_talon_list(ui, ui_wrapper, title, list_name, page_scroller, column_titles, page_size, talon_list=key_list, minimum_width=minimum_width)
-
-        # show navigation buttons. these are arranged horizontally but will wrap onto more rows if needed
-        if len(table) > page_size:
-            ui_wrapper.spacing()
-            async with ui.horizontal_wrapped():
-                if ui_wrapper.command_button(f"{scroller_name} next"):
-                    page_scroller.page_down()
-
-                if ui_wrapper.command_button(f"{scroller_name} previous"):
-                    page_scroller.page_up()
-    
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
         ("Say ", create_italic_text(spoken_form), " to press: ", key)
@@ -1002,25 +988,39 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
     HEADER_SIZE = 5
     BUTTON_SIZE = 1
     page_size = settings.get("user.help_max_command_lines_per_page")
-    max_rows_per_column = page_size + HEADER_SIZE + BUTTON_SIZE
 
-    number_keys = _compute_key_value_pair_list_from_talon_list("user.number_key")
-    async with ui.vertical():
-        first_column_page_size = math.floor((max_rows_per_column)/3) - HEADER_SIZE - BUTTON_SIZE
-        await _render_key_list(ui, ui_wrapper, "user.modifier_key", "modifier", "Modifier Keys*", minimum_table_width, first_column_page_size, key_list=modifiers)
-        await _render_key_list(ui, ui_wrapper, "user.arrow_key", "arrow", "Arrow Keys*", minimum_table_width, first_column_page_size, key_list=arrow_keys)
-        await _render_key_list(ui, ui_wrapper, "user.number_key", "number", "Number Keys*", minimum_table_width, first_column_page_size, key_list=number_keys)
-    
-    async with ui.vertical():
-        second_column_page_size = math.floor((max_rows_per_column)/2) - HEADER_SIZE - BUTTON_SIZE
-        await _render_key_list(ui, ui_wrapper, "user.special_key", "special", "Special Keys", minimum_table_width, second_column_page_size, key_list=special_keys)
-        await _render_key_list(ui, ui_wrapper, "user.function_key", "function", "Function Keys", minimum_table_width, second_column_page_size)
-    async with ui.vertical():
-        await _render_key_list(ui, ui_wrapper, "user.letter", "letter", "Letter Keys", minimum_table_width, page_size, key_list=alphabet)
+    table_renderer = MultiTableRenderer(
+        ui,
+        ui_wrapper,
+        key_page_scrollers,
+        page_size,
+        minimum_table_width,
+        ["Spoken Form", "Key"]
+    )
+
+    await table_renderer.render_column(
+        [
+            SubTable("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
+            SubTable("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
+            SubTable("user.number_key", "number", "Number Keys*", special_keys),
+        ]
+    )
+
+    await table_renderer.render_column(
+        [
+            SubTable("user.special_key", "special", "Special Keys", special_keys),
+            SubTable("user.function_key", "function", "Function Keys"),
+        ]
+    )
+
+    await table_renderer.render_column(
+        [SubTable("user.letter", "letter", "Letter Keys", alphabet)]
+    )
     final_width = ui_wrapper.get_remaining_width_excluding_margin()
-    async with ui.vertical():
-        await _render_key_list(ui, ui_wrapper, "user.symbol_key", "symbol", "Symbol Keys", final_width, page_size)
-
+    await table_renderer.render_column(
+        [SubTable("user.symbol_key", "symbol", "Symbol Keys", minimum_width=final_width)]
+    )
+    
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
     """Render all key lists and explain how to press keys"""
