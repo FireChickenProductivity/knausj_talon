@@ -11,6 +11,7 @@ import egui
 
 from ...core.gui.gui import (
     PageScroller,
+    SimpleScroller,
     Table,
     TextRow,
     UIWrapper,
@@ -18,6 +19,7 @@ from ...core.gui.gui import (
     create_bold_text,
     create_italic_text,
     open_gui,
+    scroll_scroll_area,
 )
 
 mod = Module()
@@ -75,7 +77,7 @@ selected_list = None
 current_list_page = 1
 
 # used for programmatic scrolling with egui
-page_scroller: PageScroller | None = None
+page_scroller: PageScroller | SimpleScroller | None = None
 # this is being used for the egui migrated guis
 current_gui = None
 minimum_column_sizes = None
@@ -921,6 +923,8 @@ def _compute_key_value_pair_list_from_talon_list(name):
     return list(actions.user.talon_get_active_registry_list(name).items())
 
 async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
+    global page_scroller
+
     letter_example = _get_example_from_list(alphabet)
     modifier_example = _get_example_from_list(modifiers, "ctrl")
     special_example = _get_example_from_list(special_keys, "escape")
@@ -943,6 +947,9 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
                 .max_height(maximum_height)
                 .show() as scroll_ui
             ):
+            scroll_delta = page_scroller.consume_delta()
+            scroll_scroll_area(scroll_ui, scroll_delta)
+
             ui_wrapper.title("How to Press Keys")
             ui_wrapper.spacing()
             ui.strong("Command Mode")
@@ -1085,10 +1092,11 @@ async def gui_help_keys(ui, ui_wrapper):
 class Actions:
     def help_keys(activate_unprefixed_keypress: bool=False):
         """Show how to press keys"""
-        global current_gui, allow_unprefixed_keypress
+        global current_gui, allow_unprefixed_keypress, page_scroller
         hide_all_help_guis()
         reset()
         current_gui = gui_help_keys
+        page_scroller = SimpleScroller()
         allow_unprefixed_keypress = activate_unprefixed_keypress
         if allow_unprefixed_keypress:
             key_help_ctx.tags = ["user.unprefixed_key_presses"]

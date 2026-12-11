@@ -61,6 +61,11 @@ def compute_table_height(row_size, item_spacing, rows_per_page):
     """Compute how big the table needs to be to hold the given number of rows"""
     return (row_size + item_spacing) * rows_per_page + item_spacing
 
+def scroll_scroll_area(scroll_ui: egui.Ui, page_delta):
+    clip_rect = scroll_ui.clip_rect()
+    scroll_ui.scroll_with_delta(
+        egui.Vec2(0, page_delta * abs(clip_rect.height()))
+    )
 
 async def let_user_use_page_keys_to_scroll_scroll_area(scroll_ui: egui.Ui):
     """Let the user use page up and down keys to scroll in the scroll area"""
@@ -75,11 +80,24 @@ async def let_user_use_page_keys_to_scroll_scroll_area(scroll_ui: egui.Ui):
                     case "PageUp":
                         scrolling_delta = 1
         if scrolling_delta is not None:
-            clip_rect = scroll_ui.clip_rect()
-            scroll_ui.scroll_with_delta(
-                egui.Vec2(0, scrolling_delta * abs(clip_rect.height()))
-            )
+            scroll_scroll_area(scroll_ui, scrolling_delta)
 
+class SimpleScroller:
+    __slots__ = ("delta",)
+
+    def __init__(self):
+        self.delta = 0
+    
+    def page_down(self):
+        self.delta -= 1
+
+    def page_up(self):
+        self.delta += 1
+
+    def consume_delta(self):
+        delta = self.delta
+        self.delta = 0
+        return delta
 
 class PageScroller:
     """Helps with programmatic scrolling by tracking pagination, determining how far to scroll to reach a target page, and determining when the target page has been reached.
