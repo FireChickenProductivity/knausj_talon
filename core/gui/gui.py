@@ -82,6 +82,11 @@ async def let_user_use_page_keys_to_scroll_scroll_area(scroll_ui: egui.Ui):
         if scrolling_delta is not None:
             scroll_scroll_area(scroll_ui, scrolling_delta)
 
+def does_scroll_area_need_scrollbar(scroll_ui: egui.Ui):
+    clip_rect = scroll_ui.clip_rect()
+    min_rect = scroll_ui.min_rect()
+    return abs(min_rect.height()) > abs(clip_rect.height())
+
 class SimpleScroller:
     __slots__ = ("delta",)
 
