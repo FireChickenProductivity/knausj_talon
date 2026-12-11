@@ -932,7 +932,6 @@ class MultiTableRenderer:
     ui_wrapper: UIWrapper
     page_scrollers: dict[str, PageScroller]
     max_page_size: int
-    default_column_titles: list[str]
     max_column_length: int | None=None
     minimum_column_sizes: list[float] = field(default_factory=list, init=False)
 
@@ -940,7 +939,7 @@ class MultiTableRenderer:
         scroller_name = subtable.scroller_name
         scroller = self.page_scrollers[scroller_name]
 
-        column_titles = subtable.column_titles or self.default_column_titles
+        column_titles = subtable.column_titles
         async with self.ui.group():
             table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length)
             table = table_rendering_result.table
@@ -1103,7 +1102,6 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alpha
         ui_wrapper,
         key_page_scrollers,
         page_size,
-        ["Spoken Form", "Key"],
         max_column_length=20,
     )
 
