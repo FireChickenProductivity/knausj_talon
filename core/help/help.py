@@ -964,7 +964,10 @@ class MultiTableRenderer:
     async def render_column(self, subtables: list[SubTable], minimum_width=None):
         header_size = 5
         button_size = 1
-        page_size = math.floor((self.max_page_size + header_size + button_size)/len(subtables)) - header_size - button_size
+        max_permitted_number_of_rows = self.max_page_size + header_size + button_size
+        row_overhead_per_table = header_size + button_size
+        page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) + row_overhead_per_table
+
         async with self.ui.vertical():
             for table in subtables:
                 await self._render_list(table, page_size, minimum_width)
