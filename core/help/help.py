@@ -964,7 +964,19 @@ class MultiTableRenderer:
                 await self._render_list(table, page_size, minimum_width)
 
     async def render_columns(self, columns: list[list[SubTable]]):
-        pass
+        async with self.ui.scope() as scope, scope.style_mut() as style:
+            spacing = style.spacing
+            original_spacing = egui.Vec2(spacing.item_spacing.x, spacing.item_spacing.y)
+            spacing.item_spacing = egui.Vec2(1.0, spacing.item_spacing.y)
+            style.spacing = spacing
+            for column in columns:
+                column_width = max(t.desired_width for t in column)
+                async with self.ui.scope() as scope, scope.style_mut() as style:
+
+                    spacing.item_spacing = original_spacing
+                    style.spacing = spacing
+                    await self.render_column(column, column_width)
+                
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
@@ -1105,31 +1117,20 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alpha
         max_column_length=20,
     )
 
-    async with ui.scope() as scope, scope.style_mut() as style:
-        spacing = style.spacing
-        original_spacing = egui.Vec2(spacing.item_spacing.x, spacing.item_spacing.y)
-        spacing.item_spacing = egui.Vec2(1.0, spacing.item_spacing.y)
-        style.spacing = spacing
-        columns = [
-            [
-                    sub_table_factory.create("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
-                    sub_table_factory.create("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
-                    sub_table_factory.create("user.number_key", "number", "Number Keys*"),
-            ],
-            [
-                    sub_table_factory.create("user.special_key", "special", "Special Keys", special_keys),
-                    sub_table_factory.create("user.function_key", "function", "Function Keys"),
-            ],
-            [sub_table_factory.create("user.letter", "letter", "Letter Keys", alphabet)],
-            [sub_table_factory.create("user.symbol_key", "symbol", "Symbol Keys")],
-        ]
-        for column, width in zip(columns, minimum_table_width_by_column, strict=True):
-            async with ui.scope() as scope, scope.style_mut() as style:
-                spacing.item_spacing = original_spacing
-                style.spacing = spacing
-                await table_renderer.render_column(
-                    column, width
-                )
+    columns = [
+        [
+                sub_table_factory.create("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
+                sub_table_factory.create("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
+                sub_table_factory.create("user.number_key", "number", "Number Keys*"),
+        ],
+        [
+                sub_table_factory.create("user.special_key", "special", "Special Keys", special_keys),
+                sub_table_factory.create("user.function_key", "function", "Function Keys"),
+        ],
+        [sub_table_factory.create("user.letter", "letter", "Letter Keys", alphabet)],
+        [sub_table_factory.create("user.symbol_key", "symbol", "Symbol Keys")],
+    ]
+    await table_renderer.render_columns(columns)
 
     
 @open_gui(y=0, refresh_period="500ms")
