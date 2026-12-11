@@ -966,10 +966,16 @@ class MultiTableRenderer:
         button_size = 1
         max_permitted_number_of_rows = self.max_page_size + header_size + button_size
         row_overhead_per_table = header_size + button_size
-        page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) - row_overhead_per_table
+        average_page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) - row_overhead_per_table
+        # if room for everything, then no need to limit the page size
+        is_room_for_everything = max_permitted_number_of_rows - sum(len(t.key_list) for t in subtables) - len(subtables)*row_overhead_per_table
 
         async with self.ui.vertical():
             for table in subtables:
+                if is_room_for_everything:
+                    page_size = self.max_page_size
+                else:
+                    page_size = average_page_size
                 await self._render_list(table, page_size, minimum_width)
 
     async def render_columns(self, columns: list[list[SubTable]]):
