@@ -961,12 +961,12 @@ class MultiTableRenderer:
                     if self.ui_wrapper.command_button(f"{scroller_name} previous"):
                         scroller.page_up()
 
-    async def render_column(self, tables: list[SubTable], minimum_width=None):
+    async def render_column(self, subtables: list[SubTable], minimum_width=None):
         header_size = 5
         button_size = 1
-        page_size = math.floor((self.max_page_size + header_size + button_size)/len(tables)) - header_size - button_size
+        page_size = math.floor((self.max_page_size + header_size + button_size)/len(subtables)) - header_size - button_size
         async with self.ui.vertical():
-            for table in tables:
+            for table in subtables:
                 await self._render_list(table, page_size, minimum_width)
 
     async def render_columns(self, columns: list[list[SubTable]]):
