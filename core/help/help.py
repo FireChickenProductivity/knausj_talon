@@ -757,7 +757,7 @@ class TableRenderingResult:
 def _get_list_description(name):
     return registry.decls.lists[name].desc
 
-async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None, table=None, minimum_column_sizes=None) -> TableRenderingResult:
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None, table=None, minimum_column_sizes=None) -> Table:
     """Renders a Talon list
     title is displayed above the list
     list_name is the name of the list
@@ -828,7 +828,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
             minimum_width=minimum_width,
         )
 
-    return TableRenderingResult(table, minimum_column_sizes)
+    return table
 
 
 
@@ -847,8 +847,7 @@ async def gui_list_help(ui, ui_wrapper):
     column_titles = [LIST_KEY_HEADER, LIST_VALUE_HEADER]
     page_size = settings.get("user.help_max_command_lines_per_page")
 
-    table_rendering_result = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, update_global_column_sizes=True)
-    table = table_rendering_result.table
+    table = await _render_talon_list(ui, ui_wrapper, title, selected_list, page_scroller, column_titles, page_size, update_global_column_sizes=True)
 
     ui_wrapper.spacing()
 
