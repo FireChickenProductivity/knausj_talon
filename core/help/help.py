@@ -908,8 +908,7 @@ class SubTableFactory:
             self.ui_wrapper.compute_text_width(description),
             self.ui_wrapper.compute_text_width(title, font_id=egui.FontId.proportional(self.ui_wrapper.get_title_text_size())),
         ]
-        
-        desired_table_width = max(desired_table_width, *other_widths)
+        desired_table_width = max(desired_table_width, *other_widths) + self.ui_wrapper.get_scrollbar_width()
 
         return SubTable(
             list_name,
@@ -971,6 +970,7 @@ class MultiTableRenderer:
             style.spacing = spacing
             for column in columns:
                 column_width = max(t.desired_width for t in column)
+                print('column_width', column_width)
                 async with self.ui.scope() as scope, scope.style_mut() as style:
 
                     spacing.item_spacing = original_spacing
