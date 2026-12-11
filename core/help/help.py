@@ -966,7 +966,7 @@ class MultiTableRenderer:
         button_size = 1
         max_permitted_number_of_rows = self.max_page_size + header_size + button_size
         row_overhead_per_table = header_size + button_size
-        page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) + row_overhead_per_table
+        page_size = math.floor((max_permitted_number_of_rows)/len(subtables)) - row_overhead_per_table
 
         async with self.ui.vertical():
             for table in subtables:
