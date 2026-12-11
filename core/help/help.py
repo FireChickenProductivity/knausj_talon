@@ -873,6 +873,8 @@ class SubTable:
 @dataclass
 class SubTableFactory:
     default_column_titles: list[str]
+    ui: egui.Ui
+    ui_wrapper: UIWrapper
     max_column_length: int | None=None
 
     def create(
@@ -886,7 +888,7 @@ class SubTableFactory:
         max_column_length: int=MAX_COLUMN_LENGTH_FOR_HELP_LIST,
     ):
         if description is None:
-            description = _get_list_description(list_name)
+            description = _get_list_description(list_name) or ""
         
         if key_list is None:
             key_list = _compute_key_value_pair_list_from_talon_list(list_name)
@@ -898,7 +900,20 @@ class SubTableFactory:
             column_titles,
             max_column_length,
         )
+        column_widths = table.get_max_column_widths(self.ui_wrapper)
+
+        desired_table_width = sum(column_widths) + self.ui.style().spacing.item_spacing.x
+        other_widths = [
+            self.ui_wrapper.compute_text_width(description),
+            self.ui_wrapper.compute_text_width(title, egui.FontId.proportional(self.ui_wrapper.get_title_text_size())),
+        ]
         
+        desired_table_width = max(desired_table_width, *other_widths)
+
+
+
+
+
 
 
 @dataclass

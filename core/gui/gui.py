@@ -376,6 +376,10 @@ class UIWrapper:
         ui = self._ui(ui)
         return egui.TextStyle.Body.resolve(ui.style()).size
 
+    def get_title_text_size(self, ui=None) -> float:
+        """Computes the text size of a title"""
+        return self.get_text_size(ui)*1.5
+
     def get_label_row_size(self, ui=None) -> float:
         """Compute the size of a row consisting of a text label"""
         ui = self._ui(ui)
@@ -416,7 +420,7 @@ class UIWrapper:
         subtitle: an optional subtitle rendered in smaller font
         """
         ui = self._ui(ui)
-        title = egui.RichText(text).size(compute_text_size() * 1.5).strong()
+        title = egui.RichText(text).size(self.get_title_text_size(ui)).strong()
         ui.label(title)
         if subtitle:
             if isinstance(subtitle, str):
@@ -539,7 +543,7 @@ class UIWrapper:
     def header(self, text, ui=None):
         """Render a header"""
         ui = self._ui(ui)
-        header = egui.RichText(text).size(compute_text_size() * 1.5).strong()
+        header = egui.RichText(text).size(self.get_title_text_size(ui)).strong()
         ui.label(header)
 
     def button(self, text, ui=None) -> bool:
