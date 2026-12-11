@@ -1024,7 +1024,8 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
             is_scrollbar_needed = does_scroll_area_need_scrollbar(scroll_ui)
     add_help_close_button(ui_wrapper)
     if is_scrollbar_needed:
-        add_page_navigation_buttons(ui_wrapper, page_scroller)
+        async with ui.horizontal_wrapped():
+            add_page_navigation_buttons(ui_wrapper, page_scroller)
 
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alphabet, modifiers, special_keys, arrow_keys):
     page_size = settings.get("user.help_max_command_lines_per_page")
