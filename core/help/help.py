@@ -861,7 +861,7 @@ async def gui_list_help(ui, ui_wrapper):
 # provide page scrollers for the key list tables in the help keys window
 # because multiple lists are rendered simultaneously, we need multiple page scrollers
 key_page_scrollers = {}
-for scroller_name in ("arrow", "modifier", "number", "special", "function", "letter", "symbol"):
+for scroller_name in ("arrow", "modifier", "number", "special", "function", 'keypad', "letter", "symbol"):
     key_page_scrollers[scroller_name] = PageScroller()
 
 @dataclass
@@ -1151,6 +1151,7 @@ async def _render_key_lists(ui, ui_wrapper, alphabet, modifiers, special_keys, a
                 sub_table_factory.create("user.special_key", "special", "Special Keys", special_keys),
                 sub_table_factory.create("user.function_key", "function", "Function Keys"),
         ],
+        [sub_table_factory.create("user.keypad_key", "keypad", "Keypad Keys")],
         [sub_table_factory.create("user.letter", "letter", "Letter Keys", alphabet)],
         [sub_table_factory.create("user.symbol_key", "symbol", "Symbol Keys")],
     ]

@@ -2,9 +2,10 @@ list: user.help_key_list_name
 -
 
 arrow
+function
+keypad
+letter
 modifier
 number
 special
-function
-letter
 symbol
