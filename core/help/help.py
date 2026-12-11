@@ -961,7 +961,7 @@ class MultiTableRenderer:
                     if self.ui_wrapper.command_button(f"{scroller_name} previous"):
                         scroller.page_up()
 
-    async def render_column(self, subtables: list[SubTable], minimum_width=None):
+    async def render_column(self, subtables: list[SubTable], minimum_width):
         header_size = 5
         button_size = 1
         max_permitted_number_of_rows = self.max_page_size + header_size + button_size
@@ -973,6 +973,9 @@ class MultiTableRenderer:
             max(0, average_page_size - len(t.key_list))
             for t in subtables
         )
+        if not is_room_for_everything:
+            max_button_size = max(self.ui_wrapper.compute_text_width(f"{t.scroller_name}") for t in subtables)*2 + self.ui_wrapper.compute_text_width(" nextprevious") + self.ui.style().spacing.item_spacing.x*2 #+ self.ui_wrapper.get_scrollbar_width()
+            minimum_width = max(minimum_width, max_button_size)
 
         async with self.ui.vertical():
             for table in subtables:
