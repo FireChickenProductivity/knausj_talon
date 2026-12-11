@@ -754,6 +754,9 @@ class TableRenderingResult:
     table: Table
     minimum_column_sizes: list[float]
 
+def _get_list_description(name):
+    return registry.decls.lists[name].desc
+
 async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None) -> TableRenderingResult:
     """Renders a Talon list
     title is displayed above the list
@@ -775,7 +778,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
         
 
     # Extract description from list declaration, i.e. mod.list(..., desc=...))
-    if (desc := registry.decls.lists[list_name].desc) is not None:
+    if (desc := _get_list_description(list_name)) is not None:
         subtitle = desc
     else:
         subtitle = ""
@@ -862,8 +865,40 @@ class SubTable:
     list_name: str
     scroller_name: str
     title: str
-    key_list: list[tuple[str, str]] | None=None
-    column_titles: list[str] | None=None
+    key_list: list[tuple[str, str]]
+    column_titles: list[str]
+    description: str
+    table: Table
+
+@dataclass
+class SubTableFactory:
+    default_column_titles: list[str]
+    max_column_length: int | None=None
+
+    def create(
+        self,
+        list_name: str,
+        scroller_name: str,
+        title: str,
+        key_list: list[tuple[str, str]] | None=None,
+        column_titles: list[str] | None=None,
+        description: str|None=None,
+        max_column_length: int=MAX_COLUMN_LENGTH_FOR_HELP_LIST,
+    ):
+        if description is None:
+            description = _get_list_description(list_name)
+        
+        if key_list is None:
+            key_list = _compute_key_value_pair_list_from_talon_list(list_name)
+        
+        if column_titles is None:
+            column_titles = self.default_column_titles
+
+        table = Table(
+            column_titles,
+            max_column_length,
+        )
+        
 
 
 @dataclass
@@ -904,6 +939,9 @@ class MultiTableRenderer:
         async with self.ui.vertical():
             for table in tables:
                 await self._render_list(table, page_size, minimum_width)
+
+    async def render_columns(self, columns: list[list[SubTable]]):
+        pass
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
