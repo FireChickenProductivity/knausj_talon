@@ -1092,6 +1092,12 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
 async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alphabet, modifiers, special_keys, arrow_keys):
     page_size = settings.get("user.help_max_command_lines_per_page")
 
+    sub_table_factory = SubTableFactory(
+        ["Spoken Form", "Key"],
+        ui,
+        ui_wrapper,
+        max_column_length=20,
+    )
     table_renderer = MultiTableRenderer(
         ui,
         ui_wrapper,
@@ -1108,16 +1114,16 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alpha
         style.spacing = spacing
         columns = [
             [
-                    SubTable("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
-                    SubTable("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
-                    SubTable("user.number_key", "number", "Number Keys*"),
+                    sub_table_factory.create("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
+                    sub_table_factory.create("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
+                    sub_table_factory.create("user.number_key", "number", "Number Keys*"),
             ],
             [
-                    SubTable("user.special_key", "special", "Special Keys", special_keys),
-                    SubTable("user.function_key", "function", "Function Keys"),
+                    sub_table_factory.create("user.special_key", "special", "Special Keys", special_keys),
+                    sub_table_factory.create("user.function_key", "function", "Function Keys"),
             ],
-            [SubTable("user.letter", "letter", "Letter Keys", alphabet)],
-            [SubTable("user.symbol_key", "symbol", "Symbol Keys")],
+            [sub_table_factory.create("user.letter", "letter", "Letter Keys", alphabet)],
+            [sub_table_factory.create("user.symbol_key", "symbol", "Symbol Keys")],
         ]
         for column, width in zip(columns, minimum_table_width_by_column, strict=True):
             async with ui.scope() as scope, scope.style_mut() as style:
