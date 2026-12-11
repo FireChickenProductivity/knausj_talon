@@ -979,7 +979,7 @@ class MultiTableRenderer:
                 if is_room_for_everything:
                     page_size = self.max_page_size
                 else:
-                    page_size = average_page_size + surplus_room_available
+                    page_size = max(average_page_size + surplus_room_available, 1)
                     surplus_room_available -= max(0, len(table.key_list) - average_page_size, surplus_room_available)
                         
                 await self._render_list(table, page_size, minimum_width)
