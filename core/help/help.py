@@ -1100,7 +1100,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
         async with ui.horizontal_wrapped():
             add_page_navigation_buttons(ui_wrapper, page_scroller)
 
-async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alphabet, modifiers, special_keys, arrow_keys):
+async def _render_key_lists(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys):
     page_size = settings.get("user.help_max_command_lines_per_page")
 
     sub_table_factory = SubTableFactory(
@@ -1143,11 +1143,7 @@ async def gui_help_keys(ui, ui_wrapper):
 
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        minimum_table_width_by_column = [
-            n*settings.get("imgui.scale")/1.3
-            for n in (120, 149, 155, 172)
-        ]
-        explanation_region_width = max(minimum_table_width_by_column)
+        explanation_region_width = 172
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical():
                 explanation_region_space = egui.Vec2(
@@ -1158,7 +1154,7 @@ async def gui_help_keys(ui, ui_wrapper):
                     ui.vertical()
                 ):
                     await _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
-            await _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alphabet, modifiers, special_keys, arrow_keys)
+            await _render_key_lists(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
 
 @mod.action_class
 class Actions:
