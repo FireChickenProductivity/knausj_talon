@@ -906,7 +906,7 @@ class SubTableFactory:
         desired_table_width = sum(column_widths) + self.ui.style().spacing.item_spacing.x
         other_widths = [
             self.ui_wrapper.compute_text_width(description),
-            self.ui_wrapper.compute_text_width(title, egui.FontId.proportional(self.ui_wrapper.get_title_text_size())),
+            self.ui_wrapper.compute_text_width(title, font_id=egui.FontId.proportional(self.ui_wrapper.get_title_text_size())),
         ]
         
         desired_table_width = max(desired_table_width, *other_widths)
