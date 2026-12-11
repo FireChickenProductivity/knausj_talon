@@ -1407,13 +1407,12 @@ class Actions:
         ctx.tags = []
         key_help_ctx.tags = []
 
-    def perform_keystroke(keystroke: str):
-        """Perform the keystroke and hide the key help"""
+    def help_keys_handle_keypress():
+        """Hide the key help if unprefixed key pressing is enabled"""
         global allow_unprefixed_keypress
         if allow_unprefixed_keypress:
             allow_unprefixed_keypress = False
             actions.user.help_hide()
-        actions.key(keystroke)
 
 
 def commands_updated(_):
