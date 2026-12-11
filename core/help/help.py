@@ -860,7 +860,6 @@ class SubTable:
     scroller_name: str
     title: str
     key_list: list[tuple[str, str]] | None=None
-    minimum_width: float | None=None
     column_titles: list[str] | None=None
 
 
@@ -871,17 +870,15 @@ class MultiTableRenderer:
     ui_wrapper: UIWrapper
     page_scrollers: dict[str, PageScroller]
     max_page_size: int
-    default_minimum_width: float
     default_column_titles: list[str]
     max_column_length: int | None=None
     minimum_column_sizes: list[float] = field(default_factory=list, init=False)
 
-    async def _render_list(self, subtable: SubTable, page_size: int):
+    async def _render_list(self, subtable: SubTable, page_size: int, minimum_width):
         scroller_name = subtable.scroller_name
         scroller = self.page_scrollers[scroller_name]
 
         column_titles = subtable.column_titles or self.default_column_titles
-        minimum_width = subtable.minimum_width or self.default_minimum_width
         async with self.ui.group():
             table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length)
             table = table_rendering_result.table
@@ -897,13 +894,13 @@ class MultiTableRenderer:
                     if self.ui_wrapper.command_button(f"{scroller_name} previous"):
                         scroller.page_up()
 
-    async def render_column(self, tables: list[SubTable]):
+    async def render_column(self, tables: list[SubTable], minimum_width=None):
         header_size = 5
         button_size = 1
         page_size = math.floor((self.max_page_size + header_size + button_size)/len(tables)) - header_size - button_size
         async with self.ui.vertical():
             for table in tables:
-                await self._render_list(table, page_size)
+                await self._render_list(table, page_size, minimum_width)
 
 def _format_key_example_text(ui_wrapper, spoken_form, key):
     return ui_wrapper.concatenate_formatted_text(
@@ -1003,7 +1000,7 @@ async def _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, 
     if ui_wrapper.command_button("help close"):
         gui_help_keys.hide()
 
-async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys):
+async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alphabet, modifiers, special_keys, arrow_keys):
     page_size = settings.get("user.help_max_command_lines_per_page")
 
     table_renderer = MultiTableRenderer(
@@ -1011,7 +1008,6 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
         ui_wrapper,
         key_page_scrollers,
         page_size,
-        minimum_table_width,
         ["Spoken Form", "Key"],
         max_column_length=20,
     )
@@ -1021,19 +1017,23 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modif
             SubTable("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
             SubTable("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
             SubTable("user.number_key", "number", "Number Keys*"),
-        ]
+        ],
+        minimum_table_width_by_column[0]
     )
     await table_renderer.render_column(
         [
             SubTable("user.special_key", "special", "Special Keys", special_keys),
             SubTable("user.function_key", "function", "Function Keys"),
-        ]
+        ],
+        minimum_table_width_by_column[1]
     )
     await table_renderer.render_column(
-        [SubTable("user.letter", "letter", "Letter Keys", alphabet)]
+        [SubTable("user.letter", "letter", "Letter Keys", alphabet)],
+        minimum_table_width_by_column[2]
     )
     await table_renderer.render_column(
-        [SubTable("user.symbol_key", "symbol", "Symbol Keys")]
+        [SubTable("user.symbol_key", "symbol", "Symbol Keys")],
+        minimum_table_width_by_column[3]
     )
 
     update_minimum_column_sizes(table_renderer.minimum_column_sizes)
@@ -1048,21 +1048,25 @@ async def gui_help_keys(ui, ui_wrapper):
 
     total_available_height = ui.available_height()
     async with ui.with_layout(egui.Layout.top_down(egui.Align.Center)):
-        minimum_table_width = 175*settings.get("imgui.scale")/1.3
+        minimum_table_width_by_column = [
+            n*settings.get("imgui.scale")/1.3
+            for n in (120, 149, 155, 172)
+        ]
         async with ui.horizontal():
             # this padding is needed for the tables to work correctly with the auto sizing
-            ui.add_space((minimum_table_width+ui_wrapper.get_scrollbar_width())*5)
+            padding_space = sum(minimum_table_width_by_column)
+            ui.add_space(padding_space)
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical():
                 explanation_region_space = egui.Vec2(
-                    minimum_table_width, total_available_height
+                    max(minimum_table_width_by_column), total_available_height
                 )
                 async with (
                     ui.allocate_ui(explanation_region_space),
                     ui.vertical()
                 ):
                     await _render_key_pressing_explanation(ui, ui_wrapper, alphabet, modifiers, special_keys, arrow_keys)
-            await _render_key_lists(ui, ui_wrapper, minimum_table_width, alphabet, modifiers, special_keys, arrow_keys)
+            await _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alphabet, modifiers, special_keys, arrow_keys)
 
 @mod.action_class
 class Actions:
