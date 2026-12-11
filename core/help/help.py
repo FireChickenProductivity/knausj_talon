@@ -1012,31 +1012,32 @@ async def _render_key_lists(ui, ui_wrapper, minimum_table_width_by_column, alpha
         max_column_length=20,
     )
 
-    await table_renderer.render_column(
-        [
-            SubTable("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
-            SubTable("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
-            SubTable("user.number_key", "number", "Number Keys*"),
-        ],
-        minimum_table_width_by_column[0]
-    )
-    await table_renderer.render_column(
-        [
-            SubTable("user.special_key", "special", "Special Keys", special_keys),
-            SubTable("user.function_key", "function", "Function Keys"),
-        ],
-        minimum_table_width_by_column[1]
-    )
-    await table_renderer.render_column(
-        [SubTable("user.letter", "letter", "Letter Keys", alphabet)],
-        minimum_table_width_by_column[2]
-    )
-    await table_renderer.render_column(
-        [SubTable("user.symbol_key", "symbol", "Symbol Keys")],
-        minimum_table_width_by_column[3]
-    )
+    async with ui.scope() as scope, scope.style_mut() as style:
+        spacing = style.spacing
+        original_spacing = egui.Vec2(spacing.item_spacing.x, spacing.item_spacing.y)
+        spacing.item_spacing = egui.Vec2(2.0, spacing.item_spacing.y)
+        style.spacing = spacing
+        columns = [
+            [
+                    SubTable("user.modifier_key", "modifier", "Modifier Keys*", modifiers),
+                    SubTable("user.arrow_key", "arrow", "Arrow Keys*", arrow_keys),
+                    SubTable("user.number_key", "number", "Number Keys*"),
+            ],
+            [
+                    SubTable("user.special_key", "special", "Special Keys", special_keys),
+                    SubTable("user.function_key", "function", "Function Keys"),
+            ],
+            [SubTable("user.letter", "letter", "Letter Keys", alphabet)],
+            [SubTable("user.symbol_key", "symbol", "Symbol Keys")],
+        ]
+        for column, width in zip(columns, minimum_table_width_by_column, strict=True):
+            async with ui.scope() as scope, scope.style_mut() as style:
+                spacing.item_spacing = original_spacing
+                style.spacing = spacing
+                await table_renderer.render_column(
+                    column, width
+                )
 
-    update_minimum_column_sizes(table_renderer.minimum_column_sizes)
     
 @open_gui(y=0, refresh_period="500ms")
 async def gui_help_keys(ui, ui_wrapper):
@@ -1052,14 +1053,15 @@ async def gui_help_keys(ui, ui_wrapper):
             n*settings.get("imgui.scale")/1.3
             for n in (120, 149, 155, 172)
         ]
+        explanation_region_width = max(minimum_table_width_by_column)
         async with ui.horizontal():
             # this padding is needed for the tables to work correctly with the auto sizing
-            padding_space = sum(minimum_table_width_by_column)
+            padding_space = sum(minimum_table_width_by_column) + explanation_region_width
             ui.add_space(padding_space)
         async with ui.with_layout(egui.Layout.left_to_right(egui.Align.TOP)):
             async with ui.vertical():
                 explanation_region_space = egui.Vec2(
-                    max(minimum_table_width_by_column), total_available_height
+                    explanation_region_width, total_available_height
                 )
                 async with (
                     ui.allocate_ui(explanation_region_space),
