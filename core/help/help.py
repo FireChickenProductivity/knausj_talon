@@ -869,6 +869,7 @@ class SubTable:
     column_titles: list[str]
     description: str
     table: Table
+    desired_width: float
 
 @dataclass
 class SubTableFactory:
@@ -910,8 +911,16 @@ class SubTableFactory:
         
         desired_table_width = max(desired_table_width, *other_widths)
 
-
-
+        return SubTable(
+            list_name,
+            scroller_name,
+            title,
+            key_list,
+            column_titles,
+            description,
+            table,
+            desired_table_width,
+        )
 
 
 
