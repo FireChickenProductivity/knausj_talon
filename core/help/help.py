@@ -757,7 +757,7 @@ class TableRenderingResult:
 def _get_list_description(name):
     return registry.decls.lists[name].desc
 
-async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None) -> TableRenderingResult:
+async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_titles, page_size, talon_list=None, update_global_column_sizes=False, minimum_width=None, add_page_title=False, max_column_length=None, table=None) -> TableRenderingResult:
     """Renders a Talon list
     title is displayed above the list
     list_name is the name of the list
@@ -769,6 +769,7 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
     minimum_width is the amount of width the table should fill
     add_page_title decides if the title should be for the entire page
     max_column_length is an optional override for the max character length for each column
+    table optionally provides the table to render upfront
 
     returns: the constructed table for the list. 
     """
@@ -801,8 +802,9 @@ async def _render_talon_list(ui, ui_wrapper, title, list_name, scroller, column_
         talon_list = _compute_key_value_pair_list_from_talon_list(list_name)
 
     # set up the table
-    table = Table(column_titles, max_column_length)
-    table.add_text_rows(talon_list)
+    if not table:
+        table = Table(column_titles, max_column_length)
+        table.add_text_rows(talon_list)
     if update_global_column_sizes:
         minimum_column_sizes = update_minimum_column_sizes_from_table(table, ui_wrapper)
     else:
@@ -901,6 +903,7 @@ class SubTableFactory:
             column_titles,
             max_column_length,
         )
+        table.add_text_rows(key_list)
         column_widths = table.get_max_column_widths(self.ui_wrapper)
 
         desired_table_width = sum(column_widths) + self.ui.style().spacing.item_spacing.x
@@ -939,8 +942,9 @@ class MultiTableRenderer:
         scroller = self.page_scrollers[scroller_name]
 
         column_titles = subtable.column_titles
+        table = subtable.table
         async with self.ui.group():
-            table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length)
+            table_rendering_result = await _render_talon_list(self.ui, self.ui_wrapper, subtable.title, subtable.list_name, scroller, column_titles, page_size, talon_list=subtable.key_list, minimum_width=minimum_width, max_column_length=self.max_column_length, table=table)
             table = table_rendering_result.table
             self.minimum_column_sizes.extend(table_rendering_result.minimum_column_sizes)
 
