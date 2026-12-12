@@ -222,3 +222,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 ## Programming Language Support
 
 The recommended way to implement support for a new programming language is to have a small initial PR (such as implementing operator support and providing the core language definition) and then expanding support in incremental followup PRs. Implementing a lot of language functionality at once can make a PR take a long time to get fully reviewed and require repeated back and forth discussion, which sometimes leads to contributors abandoning their PR entirely. 
+
+### Feature-Specific Practices
+- For the user.code_keyword and user.code_keyword_unprefixed lists, the intent is to provide only the keywords and spacing.
+- Operators implemented with a lambda expression should use [described functions support](core/described_functions.py) for full compatibility with the `help operators` window.
