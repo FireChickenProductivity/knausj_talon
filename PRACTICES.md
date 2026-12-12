@@ -221,4 +221,4 @@ Apply the practices from this list that seem appropriate for the complexity and 
 
 ## Programming Language Support
 
-You should typically limit the scope of a PR for adding support for a new language. Implementing full support at once can make the PR hard to review and lead to it becoming significantly delayed if not abandoned entirely. Once basic support for language has been merged, you can then expand support in incremental PRs that will be easy to review. A good scope for an initial language support would be implementing operators and providing the core language definition as that would be unlikely to be uncontroversial. 
+The recommended way to implement support for a new programming language is to have a small initial PR (such as implementing operator support and providing the core language definition) and then expanding support in incremental followup PRs. Implementing a lot of language functionality at once can make a PR take a long time to get fully reviewed and require repeated back and forth discussion, which sometimes leads to contributors abandoning their PR entirely. 
