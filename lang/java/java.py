@@ -76,7 +76,7 @@ ctx.lists["user.code_type"] = unboxed_types
 mod.list("java_generic_data_structure", desc="Java Generic Data Structures")
 ctx.lists["user.java_generic_data_structure"] = java_generic_data_structures
 
-# Java Modifiers list is Deprecated
+# Java modifiers list is deprecated
 java_modifiers = {
     "public": "public",
     "private": "private",
