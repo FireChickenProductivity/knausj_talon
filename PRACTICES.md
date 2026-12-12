@@ -218,3 +218,7 @@ Apply the practices from this list that seem appropriate for the complexity and 
 - If your code may behave differently across operating systems (OSs), test on all supported OSs you can and list which OSs you tested on in the PR description.
 - If you have Python code run at the top level (unindented) that does anything other than define Talon constructs or register callback functions with Talon, test behavior on Talon startup.
 - If your PR depends on user configuration (e.g., Talon settings or CSV files), test with multiple configurations including Community's defaults.
+
+## Programming Language Support
+
+You should typically limit the scope of a PR for adding support for a new language. Implementing full support at once can make the PR hard to review and lead to it becoming significantly delayed if not abandoned entirely. Once basic support for language has been merged, you can then expand support in incremental PRs that will be easy to review. A good scope for an initial language support would be implementing operators and providing the core language definition as that would be unlikely to be uncontroversial. 
