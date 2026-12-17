@@ -721,11 +721,20 @@ def register_events(register: bool):
         registry.unregister("update_commands", commands_updated)
 
 
-def hide_all_help_guis():
+def hide_all_help_guis(wait_for_close=False):
+    egui_windows = (gui_formatters, gui_list_help, gui_operators)
+    for egui_window in egui_windows:
+        egui_window.hide()
     gui_context_help.hide()
-    gui_formatters.hide()
-    gui_list_help.hide()
-    gui_operators.hide()
+
+    if wait_for_close:
+        for egui_window in egui_windows:
+            sleep_count = 0
+            while egui_window.showing:
+                if sleep_count >= 10:
+                    break
+                actions.sleep(0.05)
+                sleep_count += 1
 
 
 MAX_COLUMN_LENGTH_FOR_HELP_LIST = 40
@@ -797,7 +806,7 @@ class Actions:
         """Provides the symbol dictionary"""
         # what you say is stored as a trigger
         global selected_list, current_gui, page_scroller
-        hide_all_help_guis()
+        hide_all_help_guis(wait_for_close=True)
         reset()
         current_gui = gui_list_help
         selected_list = ab
@@ -814,7 +823,7 @@ class Actions:
         formatters_reformat = reformat
         reset()
         current_gui = gui_formatters
-        hide_all_help_guis()
+        hide_all_help_guis(wait_for_close=True)
         gui_formatters.show()
         register_events(False)
         ctx.tags = ["user.help_open"]
@@ -823,7 +832,7 @@ class Actions:
         """Displays the list of operator names"""
         global page_scroller, current_gui
         reset()
-        hide_all_help_guis()
+        hide_all_help_guis(wait_for_close=True)
         current_gui = gui_operators
         page_scroller = PageScroller()
         update_operators_text()
